@@ -1,0 +1,99 @@
+DROP TABLE IF EXISTS signalement;
+DROP TABLE IF EXISTS annoncer;
+DROP TABLE IF EXISTS notification;
+DROP TABLE IF EXISTS avis;
+DROP TABLE IF EXISTS favori;
+DROP TABLE IF EXISTS reservation;
+DROP TABLE IF EXISTS offre;
+DROP TABLE IF EXISTS commercant;
+DROP TABLE IF EXISTS habitant;
+DROP TABLE IF EXISTS administrateur;
+
+CREATE TABLE administrateur (
+    id_admin          INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom               TEXT NOT NULL,
+    email             TEXT NOT NULL UNIQUE,
+    mot_de_passe_hash TEXT NOT NULL
+);
+
+CREATE TABLE habitant (
+    id_habitant       INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom               TEXT NOT NULL,
+    prenom            TEXT NOT NULL,
+    email             TEXT NOT NULL UNIQUE,
+    mot_de_passe_hash TEXT NOT NULL,
+    statut_compte     TEXT NOT NULL DEFAULT 'actif' CHECK (statut_compte IN ('actif', 'suspendu'))
+);
+
+CREATE TABLE commercant (
+    id_commercant      INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_commerce       TEXT NOT NULL,
+    description        TEXT,
+    adresse            TEXT NOT NULL,
+    horaires_habituels TEXT,
+    email              TEXT NOT NULL UNIQUE,
+    mot_de_passe_hash  TEXT NOT NULL,
+    statut_validation  TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut_validation IN ('en_attente', 'valide', 'refuse')),
+    date_validation    TEXT,
+    statut_compte      TEXT NOT NULL DEFAULT 'actif' CHECK (statut_compte IN ('actif', 'suspendu')),
+    id_admin           INTEGER REFERENCES administrateur(id_admin) ON DELETE SET NULL
+);
+
+CREATE TABLE offre (
+    id_offre             INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_produit          TEXT NOT NULL,
+    description          TEXT,
+    prix                 REAL NOT NULL CHECK (prix >= 0),
+    quantite_disponible  INTEGER NOT NULL CHECK (quantite_disponible >= 0),
+    heure_debut_retrait  TEXT NOT NULL,
+    heure_limite_retrait TEXT NOT NULL,
+    id_commercant        INTEGER NOT NULL REFERENCES commercant(id_commercant) ON DELETE CASCADE
+);
+
+CREATE TABLE reservation (
+    id_reservation   INTEGER PRIMARY KEY AUTOINCREMENT,
+    date_reservation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    quantite         INTEGER NOT NULL DEFAULT 1 CHECK (quantite > 0),
+    code_retrait     TEXT NOT NULL UNIQUE,
+    statut           TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'recuperee', 'annulee')),
+    id_habitant      INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
+    id_offre         INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE
+);
+
+CREATE TABLE avis (
+    id_avis       INTEGER PRIMARY KEY AUTOINCREMENT,
+    note          INTEGER NOT NULL CHECK (note BETWEEN 1 AND 5),
+    commentaire   TEXT,
+    date_avis     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_habitant   INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
+    id_commercant INTEGER NOT NULL REFERENCES commercant(id_commercant) ON DELETE CASCADE
+);
+
+CREATE TABLE favori (
+    id_habitant   INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
+    id_commercant INTEGER NOT NULL REFERENCES commercant(id_commercant) ON DELETE CASCADE,
+    PRIMARY KEY (id_habitant, id_commercant)
+);
+
+CREATE TABLE notification (
+    id_notification INTEGER PRIMARY KEY AUTOINCREMENT,
+    message         TEXT NOT NULL,
+    date            TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_habitant     INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE
+);
+
+CREATE TABLE annoncer (
+    id_notification INTEGER NOT NULL REFERENCES notification(id_notification) ON DELETE CASCADE,
+    id_offre        INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE,
+    PRIMARY KEY (id_notification, id_offre)
+);
+
+CREATE TABLE signalement (
+    id_signalement   INTEGER PRIMARY KEY AUTOINCREMENT,
+    motif            TEXT NOT NULL,
+    date_signalement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut           TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'traite')),
+    id_habitant      INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
+    id_offre         INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE,
+    id_admin         INTEGER REFERENCES administrateur(id_admin) ON DELETE SET NULL
+);

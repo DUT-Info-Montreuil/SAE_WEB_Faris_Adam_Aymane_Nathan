@@ -1,0 +1,34 @@
+<?php
+if (!defined('APP_SECURE')) die('Accès interdit.');
+require_once('cont_offre.php');
+
+class Mod_offre {
+    private $controleur;
+
+    public function __construct() {
+        $this->controleur = new Cont_offre();
+    }
+
+    public function exec() {
+        $action = isset($_GET['action']) ? $_GET['action'] : 'liste';
+
+        switch ($action) {
+            case 'liste':
+                $this->controleur->liste();
+                break;
+
+            case 'detail':
+                $this->controleur->detail();
+                break;
+
+            default:
+                echo "<p>Action inconnue.</p>";
+                break;
+        }
+    }
+
+    public function print_content() {
+        return $this->controleur->print_content();
+    }
+}
+?>

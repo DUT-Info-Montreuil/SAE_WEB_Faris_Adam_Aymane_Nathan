@@ -1,0 +1,6 @@
+/* Styles communs (en plus de Bootstrap) */
+nav a { color: #fff; margin-right: 1rem; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.carte-offre { transition: box-shadow .15s ease-in-out; }
+.carte-offre:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
+.prix { font-weight: 700; color: #198754; }
