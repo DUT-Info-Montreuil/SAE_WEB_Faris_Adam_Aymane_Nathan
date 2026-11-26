@@ -7,8 +7,21 @@ class Vue_offre extends Vue_generique {
         parent::__construct();
     }
 
-    public function liste($offres) {
+    public function liste($offres, $motCle = '') {
         echo '<h2 class="h3 mb-4">Paniers disponibles</h2>';
+        echo '
+        <form method="get" action="index.php" class="mb-4">
+            <input type="hidden" name="module" value="offre">
+            <input type="hidden" name="action" value="liste">
+
+            <label for="recherche" class="form-label">Rechercher une offre</label>
+            <div class="input-group">
+                <input type="search" id="recherche" name="recherche"
+                    class="form-control" value="' . e($motCle) . '">
+            <button type="submit" class="btn btn-success">Rechercher</button>
+            </div>
+        </form>';
+
         if (empty($offres)) {
             echo '<p class="text-muted">Aucun panier disponible pour le moment.</p>';
             return;
