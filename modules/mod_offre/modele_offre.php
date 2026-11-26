@@ -12,10 +12,31 @@ class Modele_offre extends connexion {
         JOIN commercant c ON c.id_commercant = o.id_commercant";
 
     // Offres encore disponibles, de commerçants validés
-    public function getOffresDisponibles() {
-        $req = self::$bdd->query($this->select . "
-            WHERE o.quantite_disponible > 0 AND c.statut_validation = 'valide'
-            ORDER BY o.heure_debut_retrait");
+    public function getOffresDisponibles($motCle = '') {
+        $sql = $this->select . "
+        WHERE o.quantite_disponible > 0
+          AND c.statut_validation = 'valide'";
+
+        $parametres = [];
+
+        if ($motCle !== '') {
+            $sql .= "
+          AND (
+              instr(lower(o.nom_produit), lower(:nom)) > 0
+              OR instr(lower(o.description), lower(:description)) > 0
+          )";
+
+            $parametres = [
+                'nom' => $motCle,
+                'description' => $motCle
+            ];
+        }
+
+        $sql .= " ORDER BY o.heure_debut_retrait";
+
+        $req = self::$bdd->prepare($sql);
+        $req->execute($parametres);
+
         return $req->fetchAll();
     }
 
