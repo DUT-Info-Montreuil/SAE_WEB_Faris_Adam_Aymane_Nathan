@@ -21,6 +21,10 @@ class Mod_offre {
                 $this->controleur->detail();
                 break;
 
+            case 'publier':
+                $this->controleur->publier();
+                break;
+
             default:
                 echo "<p>Action inconnue.</p>";
                 break;
