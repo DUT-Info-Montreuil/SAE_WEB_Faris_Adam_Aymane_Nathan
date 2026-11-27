@@ -10,10 +10,18 @@ class Mod_connexion {
     }
 
     public function exec() {
-        $action = isset($_GET['action']) ? $_GET['action'] : 'index';
+        $action = isset($_GET['action']) ? $_GET['action'] : 'connexion';
         switch ($action) {
-            case 'index':
-                $this->controleur->index();
+            case 'connexion':
+                $this->controleur->form_connexion();
+                break;
+
+            case 'inscription':
+                $this->controleur->form_inscription();
+                break;
+
+            case 'deconnexion':
+                $this->controleur->deconnexion();
                 break;
 
             default:
