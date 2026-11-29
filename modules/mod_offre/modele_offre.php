@@ -11,7 +11,6 @@ class Modele_offre extends connexion {
         FROM offre o
         JOIN commercant c ON c.id_commercant = o.id_commercant";
 
-    // Offres encore disponibles, de commerçants validés
     public function getOffresDisponibles() {
         $req = self::$bdd->query($this->select . "
             WHERE o.quantite_disponible > 0 AND c.statut_validation = 'valide'
@@ -24,5 +23,24 @@ class Modele_offre extends connexion {
         $req->execute([':id' => $id]);
         return $req->fetch();
     }
+
+
+    public function ajouterOffre($idCommercant, $nom, $description, $prix, $quantite, $debut, $fin) {
+        $req = self::$bdd->prepare("
+            INSERT INTO offre (nom_produit, description, prix, quantite_disponible,
+                               heure_debut_retrait, heure_limite_retrait, id_commercant)
+            VALUES (:nom, :description, :prix, :quantite, :debut, :fin, :commercant)");
+        $req->execute([
+            ':nom'         => $nom,
+            ':description' => $description,
+            ':prix'        => $prix,
+            ':quantite'    => $quantite,
+            ':debut'       => $debut,
+            ':fin'         => $fin,
+            ':commercant'  => $idCommercant
+        ]);
+        return self::$bdd->lastInsertId();
+    }
 }
+
 ?>
