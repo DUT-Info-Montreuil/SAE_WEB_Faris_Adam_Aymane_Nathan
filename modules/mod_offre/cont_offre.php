@@ -13,8 +13,11 @@ class Cont_offre {
     }
 
     public function liste() {
-        $offres = $this->modele->getOffresDisponibles();
-        $this->vue->liste($offres);
+        $motCle = filter_input(INPUT_GET, 'recherche');
+        $motCle = is_string($motCle) ? trim($motCle) : '';
+
+        $offres = $this->modele->getOffresDisponibles($motCle);
+        $this->vue->liste($offres, $motCle);
     }
 
     public function detail() {
