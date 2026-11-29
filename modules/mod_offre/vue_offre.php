@@ -42,7 +42,19 @@ class Vue_offre extends Vue_generique {
         <p class="prix fs-4">' . number_format($o['prix'], 2, ',', ' ') . ' €</p>
         <p>Retrait : ' . e($o['heure_debut_retrait']) . ' → ' . e($o['heure_limite_retrait']) . '<br>
            Quantité restante : ' . (int) $o['quantite_disponible'] . '</p>';
-        // Adam (UC05) : bouton / formulaire "Réserver" ici, avec le champ caché csrf_token
+
+        if ((int) $o['quantite_disponible'] <= 0) {
+            echo '<p class="text-danger">Plus de panier disponible.</p>';
+        } elseif (!isset($_SESSION['login'])) {
+            echo '<p><a href="index.php?module=connexion&action=connexion">Connectez-vous</a> pour réserver ce panier.</p>';
+        } elseif ($_SESSION['role'] === 'habitant') {
+            echo '
+            <form method="post" action="index.php?module=reservation&action=reserver">
+                <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
+                <input type="hidden" name="id_offre" value="' . (int) $o['id_offre'] . '">
+                <button type="submit" class="btn btn-success">Réserver ce panier</button>
+            </form>';
+        }
     }
 
     public function message($texte) {
