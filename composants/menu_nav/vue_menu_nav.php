@@ -6,8 +6,9 @@ class Vue_menu_nav {
 
     public function __construct() {
         $this->affichage .= '<a href="index.php?module=offre&action=liste">Offres</a>';
-        // Les autres liens (réservations, publier une offre...) sont ajoutés par chaque membre
-        // selon $_SESSION['role'] (habitant / commercant / admin).
+        if (isset($_SESSION['role']) && $_SESSION['role'] === 'commercant') {
+            $this->affichage .= '<a href="index.php?module=offre&action=publier">Publier une offre</a>';
+        }
     }
 
     public function getAffichage() {
