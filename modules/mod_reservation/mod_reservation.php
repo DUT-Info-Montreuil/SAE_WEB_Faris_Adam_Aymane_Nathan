@@ -10,10 +10,14 @@ class Mod_reservation {
     }
 
     public function exec() {
-        $action = isset($_GET['action']) ? $_GET['action'] : 'index';
+        $action = isset($_GET['action']) ? $_GET['action'] : 'confirmation';
         switch ($action) {
-            case 'index':
-                $this->controleur->index();
+            case 'reserver':
+                $this->controleur->reserver();
+                break;
+
+            case 'confirmation':
+                $this->controleur->confirmation();
                 break;
 
             default:
