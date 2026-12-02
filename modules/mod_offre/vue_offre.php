@@ -10,7 +10,7 @@ class Vue_offre extends Vue_generique {
     public function liste($offres, $motCle = '') {
         echo '<h2 class="h3 mb-4">Paniers disponibles</h2>';
         echo '
-        <form method="get" action="index.php" class="mb-4">
+        <form id="form-recherche-offres" method="get" action="index.php" class="mb-4">
             <input type="hidden" name="module" value="offre">
             <input type="hidden" name="action" value="liste">
 
@@ -22,8 +22,12 @@ class Vue_offre extends Vue_generique {
             </div>
         </form>';
 
+        echo '<p id="etat-recherche-offres" class="text-muted" role="status"></p>';
+        echo '<div id="resultats-offres">';
+
         if (empty($offres)) {
             echo '<p class="text-muted">Aucun panier disponible pour le moment.</p>';
+            echo '</div>';
             return;
         }
         echo '<div class="row g-3">';
@@ -43,7 +47,7 @@ class Vue_offre extends Vue_generique {
                 </div>
             </div>';
         }
-        echo '</div>';
+        echo '</div></div>';
     }
 
     public function detail($o) {

@@ -1,3 +1,10 @@
+<?php
+/** @var Comp_connexion_info $connexion_info */
+/** @var Comp_menu_nav $menu_nav */
+/** @var string $template_content */
+?>
+<!DOCTYPE html>
+
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -26,5 +33,7 @@
         <footer class="bg-light border-top py-3 text-center text-muted small">
             0gaspi – SAE 3.2 – Adam, Faris, Nathan, Aymane
         </footer>
+        <script src="js/jquery-4.0.0.min.js"></script>
+        <script src="js/recherche-offres.js"></script>
     </body>
 </html>
