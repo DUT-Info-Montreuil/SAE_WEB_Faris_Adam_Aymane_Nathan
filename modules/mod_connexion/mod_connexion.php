@@ -10,8 +10,12 @@ class Mod_connexion {
     }
 
     public function exec() {
-        $action = isset($_GET['action']) ? $_GET['action'] : 'connexion';
+        $action = isset($_GET['action']) ? $_GET['action'] : 'accueil';
         switch ($action) {
+            case 'accueil':
+                $this->controleur->ecran_accueil();
+                break;
+
             case 'connexion':
                 $this->controleur->form_connexion();
                 break;
@@ -25,7 +29,7 @@ class Mod_connexion {
                 break;
 
             default:
-                echo "<p>Action inconnue.</p>";
+                $this->controleur->ecran_accueil();
                 break;
         }
     }
@@ -34,4 +38,3 @@ class Mod_connexion {
         return $this->controleur->print_content();
     }
 }
-?>
