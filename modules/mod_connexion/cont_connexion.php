@@ -1,5 +1,8 @@
 <?php
-if (!defined('APP_SECURE')) die('Accès interdit.');
+if (!defined('APP_SECURE')) {
+    die('Accès interdit.');
+}
+
 require_once('vue_connexion.php');
 require_once('modele_connexion.php');
 
@@ -12,21 +15,47 @@ class Cont_connexion {
         $this->vue = new Vue_connexion();
     }
 
-    // Vérifie le jeton CSRF d'un formulaire POST
     private function jetonValide() {
-        return !empty($_POST['csrf_token'])
-            && !empty($_SESSION['csrf_token'])
-            && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+        $jeton_post = isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+        $jeton_session = isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : '';
+
+        if (empty($jeton_post) || empty($jeton_session)) {
+            return false;
+        }
+
+        return hash_equals($jeton_session, $jeton_post);
     }
 
     private function ouvrirSession($u, $email) {
-        session_regenerate_id(true);   // évite la fixation de session
+        session_regenerate_id(true);
         $_SESSION['login'] = $email;
-        $_SESSION['id']    = $u['id'];
-        $_SESSION['nom']   = $u['nom'];
-        $_SESSION['role']  = $u['role'];
+        $_SESSION['id'] = $u['id'];
+        $_SESSION['nom'] = $u['nom'];
+        $_SESSION['role'] = $u['role'];
+
         header('Location: index.php?module=offre&action=liste');
         exit;
+    }
+
+    private function determinerProfilConnexion() {
+        if (isset($_POST['profil']) && $_POST['profil'] === 'commercant') {
+            return 'commercant';
+        }
+
+        if (isset($_GET['profil']) && $_GET['profil'] === 'commercant') {
+            return 'commercant';
+        }
+
+        return 'habitant';
+    }
+
+    public function ecran_accueil() {
+        if (isset($_SESSION['login'])) {
+            header('Location: index.php?module=offre&action=liste');
+            exit;
+        }
+
+        $this->vue->ecran_accueil();
     }
 
     public function form_connexion() {
@@ -35,6 +64,9 @@ class Cont_connexion {
             return;
         }
 
+        $profil_attendu = $this->determinerProfilConnexion();
+        $_GET['profil'] = $profil_attendu;
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$this->jetonValide()) {
                 http_response_code(403);
@@ -42,8 +74,10 @@ class Cont_connexion {
                 $this->vue->form_connexion();
                 return;
             }
-            $email = trim(isset($_POST['email']) ? $_POST['email'] : '');
-            $mdp   = isset($_POST['mdp']) ? $_POST['mdp'] : '';
+
+            $email_brut = isset($_POST['email']) ? $_POST['email'] : '';
+            $email = trim($email_brut);
+            $mdp = isset($_POST['mdp']) ? $_POST['mdp'] : '';
 
             if ($email === '' || $mdp === '') {
                 $this->vue->message("Veuillez remplir tous les champs.");
@@ -52,17 +86,29 @@ class Cont_connexion {
             }
 
             $res = $this->modele->verifierConnexion($email, $mdp);
+
             if (is_array($res)) {
+                $role_trouve = isset($res['role']) ? $res['role'] : '';
+
+                if ($role_trouve !== 'admin' && $role_trouve !== $profil_attendu) {
+                    $libelle_profil = ($profil_attendu === 'commercant') ? 'commerçant' : 'habitant';
+                    $this->vue->message("Aucun compte " . $libelle_profil . " n'est associé à cet email.");
+                    $this->vue->form_connexion($email);
+                    return;
+                }
+
                 $this->ouvrirSession($res, $email);
             }
 
             $messages = [
-                'attente'  => "Votre compte commerçant est en attente de validation par un administrateur.",
-                'refuse'   => "Votre inscription de commerçant a été refusée.",
-                'suspendu' => "Ce compte est suspendu.",
+                'attente'   => "Votre compte commerçant est en attente de validation par un administrateur.",
+                'refuse'    => "Votre inscription de commerçant a été refusée.",
+                'suspendu'  => "Ce compte est suspendu.",
                 'incorrect' => "Identifiants incorrects."
             ];
-            $this->vue->message($messages[$res]);
+
+            $texte_message = isset($messages[$res]) ? $messages[$res] : "Identifiants incorrects.";
+            $this->vue->message($texte_message);
             $this->vue->form_connexion($email);
             return;
         }
@@ -86,21 +132,35 @@ class Cont_connexion {
                 return;
             }
 
-            $champ = function ($n) { return trim(isset($_POST[$n]) ? $_POST[$n] : ''); };
+            $champ = function ($n) {
+                return trim(isset($_POST[$n]) ? $_POST[$n] : '');
+            };
+
             $email = $champ('email');
-            $mdp   = isset($_POST['mdp']) ? $_POST['mdp'] : '';
+            $mdp = isset($_POST['mdp']) ? $_POST['mdp'] : '';
 
             if ($type === 'commercant') {
                 $a = $champ('nom_commerce');
                 $b = $champ('adresse');
-                $valeurs = ['nom_commerce' => $a, 'adresse' => $b, 'email' => $email];
+                $valeurs = [
+                    'nom_commerce' => $a,
+                    'adresse'      => $b,
+                    'email'        => $email
+                ];
             } else {
                 $a = $champ('prenom');
                 $b = $champ('nom');
-                $valeurs = ['prenom' => $a, 'nom' => $b, 'email' => $email];
+                $allergenes = $champ('allergenes');
+                $valeurs = [
+                    'prenom'     => $a,
+                    'nom'        => $b,
+                    'email'      => $email,
+                    'allergenes' => $allergenes
+                ];
             }
 
             $erreur = null;
+
             if ($a === '' || $b === '' || $email === '' || $mdp === '') {
                 $erreur = "Veuillez remplir tous les champs.";
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -119,13 +179,18 @@ class Cont_connexion {
 
             if ($type === 'commercant') {
                 $this->modele->ajouterCommercant($a, $b, $email, $mdp);
-                $this->vue->message("Inscription enregistrée. Un administrateur doit valider votre commerce avant votre première connexion.", 'success');
+                $this->vue->message(
+                    "Inscription enregistrée. Un administrateur doit valider votre commerce avant votre première connexion.",
+                    'success'
+                );
+                $_GET['profil'] = 'commercant';
                 $this->vue->form_connexion($email);
                 return;
             }
 
-            $this->modele->ajouterHabitant($b, $a, $email, $mdp);   // nom = $b, prénom = $a
+            $this->modele->ajouterHabitant($b, $a, $email, $mdp);
             $this->vue->message("Compte créé. Vous pouvez vous connecter.", 'success');
+            $_GET['profil'] = 'habitant';
             $this->vue->form_connexion($email);
             return;
         }
@@ -133,13 +198,13 @@ class Cont_connexion {
         $this->vue->form_inscription($type);
     }
 
-    // La déconnexion se fait en POST (avec jeton) pour éviter qu'un lien piégé déconnecte l'utilisateur
     public function deconnexion() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $this->jetonValide()) {
             session_destroy();
             header('Location: index.php');
             exit;
         }
+
         $this->vue->message("Utilisez le bouton Déconnexion.");
     }
 
@@ -147,4 +212,3 @@ class Cont_connexion {
         return $this->vue->close_buffer();
     }
 }
-?>
