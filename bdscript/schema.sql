@@ -42,6 +42,7 @@ CREATE TABLE commercant (
 CREATE TABLE offre (
     id_offre             INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_produit          TEXT NOT NULL,
+    categorie            TEXT,
     description          TEXT,
     prix                 REAL NOT NULL CHECK (prix >= 0),
     quantite_disponible  INTEGER NOT NULL CHECK (quantite_disponible >= 0),

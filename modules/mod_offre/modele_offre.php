@@ -12,7 +12,7 @@ class Modele_offre extends connexion {
         JOIN commercant c ON c.id_commercant = o.id_commercant";
 
     // Offres encore disponibles, de commerçants validés
-    public function getOffresDisponibles($motCle = '') {
+    public function getOffresDisponibles($motCle = '', $categorie = '') {
         $sql = $this->select . "
         WHERE o.quantite_disponible > 0
           AND c.statut_validation = 'valide'";
@@ -26,10 +26,13 @@ class Modele_offre extends connexion {
               OR instr(lower(o.description), lower(:description)) > 0
           )";
 
-            $parametres = [
-                'nom' => $motCle,
-                'description' => $motCle
-            ];
+            $parametres['nom'] = $motCle;
+            $parametres['description'] = $motCle;
+        }
+
+        if ($categorie !== '') {
+            $sql .= " AND o.categorie = :categorie";
+            $parametres['categorie'] = $categorie;
         }
 
         $sql .= " ORDER BY o.heure_debut_retrait";
@@ -38,6 +41,21 @@ class Modele_offre extends connexion {
         $req->execute($parametres);
 
         return $req->fetchAll();
+    }
+
+    public function getCategoriesDisponibles() {
+        $req = self::$bdd->query("
+        SELECT DISTINCT o.categorie
+        FROM offre o
+        JOIN commercant c ON c.id_commercant = o.id_commercant
+        WHERE o.quantite_disponible > 0
+          AND c.statut_validation = 'valide'
+          AND o.categorie IS NOT NULL
+          AND o.categorie <> ''
+        ORDER BY o.categorie
+    ");
+
+        return $req->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public function getOffreById($id) {

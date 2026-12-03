@@ -4,6 +4,10 @@ $(function () {
     const etat = $('#etat-recherche-offres');
     let requete;
 
+    $('#categorie').on('change', function () {
+        formulaire.trigger('submit');
+    });
+
     formulaire.on('submit', function (event) {
         event.preventDefault();
 
