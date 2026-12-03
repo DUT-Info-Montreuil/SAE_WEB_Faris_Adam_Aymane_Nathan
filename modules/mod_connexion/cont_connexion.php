@@ -1,32 +1,42 @@
 <?php
+
+declare(strict_types=1);
+
 if (!defined('APP_SECURE')) {
     die('Accès interdit.');
 }
 
-require_once('vue_connexion.php');
-require_once('modele_connexion.php');
+require_once __DIR__ . '/vue_connexion.php';
+require_once __DIR__ . '/modele_connexion.php';
 
-class Cont_connexion {
-    private $modele;
-    private $vue;
+class Cont_connexion
+{
+    private Modele_connexion $modele;
+    private Vue_connexion $vue;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->modele = new Modele_connexion();
         $this->vue = new Vue_connexion();
     }
 
-    private function jetonValide() {
-        $jeton_post = isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
-        $jeton_session = isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : '';
+    private function jetonValide(): bool
+    {
+        $jeton_post = (string) ($_POST['csrf_token'] ?? '');
+        $jeton_session = (string) ($_SESSION['csrf_token'] ?? '');
 
-        if (empty($jeton_post) || empty($jeton_session)) {
+        if ($jeton_post === '' || $jeton_session === '') {
             return false;
         }
 
         return hash_equals($jeton_session, $jeton_post);
     }
 
-    private function ouvrirSession($u, $email) {
+    /**
+     * @param array<string, mixed> $u
+     */
+    private function ouvrirSession(array $u, string $email): never
+    {
         session_regenerate_id(true);
         $_SESSION['login'] = $email;
         $_SESSION['id'] = $u['id'];
@@ -37,7 +47,8 @@ class Cont_connexion {
         exit;
     }
 
-    private function determinerProfilConnexion() {
+    private function determinerProfilConnexion(): string
+    {
         if (isset($_POST['profil']) && $_POST['profil'] === 'commercant') {
             return 'commercant';
         }
@@ -49,7 +60,8 @@ class Cont_connexion {
         return 'habitant';
     }
 
-    public function ecran_accueil() {
+    public function ecran_accueil(): void
+    {
         if (isset($_SESSION['login'])) {
             header('Location: index.php?module=offre&action=liste');
             exit;
@@ -58,9 +70,10 @@ class Cont_connexion {
         $this->vue->ecran_accueil();
     }
 
-    public function form_connexion() {
+    public function form_connexion(): void
+    {
         if (isset($_SESSION['login'])) {
-            $this->vue->deja_connecte($_SESSION['nom']);
+            $this->vue->deja_connecte((string) ($_SESSION['nom'] ?? ''));
             return;
         }
 
@@ -75,9 +88,8 @@ class Cont_connexion {
                 return;
             }
 
-            $email_brut = isset($_POST['email']) ? $_POST['email'] : '';
-            $email = trim($email_brut);
-            $mdp = isset($_POST['mdp']) ? $_POST['mdp'] : '';
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $mdp = (string) ($_POST['mdp'] ?? '');
 
             if ($email === '' || $mdp === '') {
                 $this->vue->message("Veuillez remplir tous les champs.");
@@ -88,7 +100,7 @@ class Cont_connexion {
             $res = $this->modele->verifierConnexion($email, $mdp);
 
             if (is_array($res)) {
-                $role_trouve = isset($res['role']) ? $res['role'] : '';
+                $role_trouve = (string) ($res['role'] ?? '');
 
                 if ($role_trouve !== 'admin' && $role_trouve !== $profil_attendu) {
                     $libelle_profil = ($profil_attendu === 'commercant') ? 'commerçant' : 'habitant';
@@ -107,7 +119,7 @@ class Cont_connexion {
                 'incorrect' => "Identifiants incorrects."
             ];
 
-            $texte_message = isset($messages[$res]) ? $messages[$res] : "Identifiants incorrects.";
+            $texte_message = $messages[$res] ?? "Identifiants incorrects.";
             $this->vue->message($texte_message);
             $this->vue->form_connexion($email);
             return;
@@ -116,9 +128,10 @@ class Cont_connexion {
         $this->vue->form_connexion();
     }
 
-    public function form_inscription() {
+    public function form_inscription(): void
+    {
         if (isset($_SESSION['login'])) {
-            $this->vue->deja_connecte($_SESSION['nom']);
+            $this->vue->deja_connecte((string) ($_SESSION['nom'] ?? ''));
             return;
         }
 
@@ -132,12 +145,10 @@ class Cont_connexion {
                 return;
             }
 
-            $champ = function ($n) {
-                return trim(isset($_POST[$n]) ? $_POST[$n] : '');
-            };
+            $champ = static fn(string $n): string => trim((string) ($_POST[$n] ?? ''));
 
             $email = $champ('email');
-            $mdp = isset($_POST['mdp']) ? $_POST['mdp'] : '';
+            $mdp = (string) ($_POST['mdp'] ?? '');
 
             if ($type === 'commercant') {
                 $a = $champ('nom_commerce');
@@ -150,12 +161,14 @@ class Cont_connexion {
             } else {
                 $a = $champ('prenom');
                 $b = $champ('nom');
-                $allergenes = $champ('allergenes');
+                $allergenes_select = $champ('allergenes_select');
+                $allergenes_autre = $champ('allergenes_autre');
                 $valeurs = [
-                    'prenom'     => $a,
-                    'nom'        => $b,
-                    'email'      => $email,
-                    'allergenes' => $allergenes
+                    'prenom'            => $a,
+                    'nom'               => $b,
+                    'email'             => $email,
+                    'allergenes_select' => $allergenes_select,
+                    'allergenes_autre'  => $allergenes_autre
                 ];
             }
 
@@ -188,7 +201,14 @@ class Cont_connexion {
                 return;
             }
 
-            $this->modele->ajouterHabitant($b, $a, $email, $mdp);
+            $allergenes_final = '';
+            if ($allergenes_select === 'Autres') {
+                $allergenes_final = $allergenes_autre;
+            } elseif ($allergenes_select !== '' && $allergenes_select !== 'Aucun') {
+                $allergenes_final = $allergenes_select;
+            }
+
+            $this->modele->ajouterHabitant($b, $a, $email, $mdp, $allergenes_final);
             $this->vue->message("Compte créé. Vous pouvez vous connecter.", 'success');
             $_GET['profil'] = 'habitant';
             $this->vue->form_connexion($email);
@@ -198,7 +218,8 @@ class Cont_connexion {
         $this->vue->form_inscription($type);
     }
 
-    public function deconnexion() {
+    public function deconnexion(): void
+    {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $this->jetonValide()) {
             session_destroy();
             header('Location: index.php');
@@ -208,7 +229,8 @@ class Cont_connexion {
         $this->vue->message("Utilisez le bouton Déconnexion.");
     }
 
-    public function print_content() {
+    public function print_content(): string
+    {
         return $this->vue->close_buffer();
     }
 }

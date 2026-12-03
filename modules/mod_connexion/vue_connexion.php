@@ -1,74 +1,102 @@
 <?php
+
+declare(strict_types=1);
+
 if (!defined('APP_SECURE')) {
     die('Accès interdit.');
 }
 
-require_once('./vue_generique.php');
+require_once __DIR__ . '/../../vue_generique.php';
 
-class Vue_connexion extends Vue_Generique {
-    public function __construct() {
+class Vue_connexion extends Vue_Generique
+{
+    public function __construct()
+    {
         parent::__construct();
     }
 
-    private function jeton() {
-        return '<input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">';
+    private function jeton(): string
+    {
+        return '<input type="hidden" name="csrf_token" value="' . e((string) ($_SESSION['csrf_token'] ?? '')) . '">';
     }
 
-    private function ouvrir_cadre_mobile() {
+    private function ouvrir_cadre_mobile(): string
+    {
         return '
-        <div style="width: 100%; padding-top: 16px; padding-bottom: 16px; padding-left: 16px; padding-right: 16px; display: flex; justify-content: center; align-items: center; min-height: 100dvh; background-color: #e6e7e6;">
-            <div style="width: 100%; max-width: 390px; min-height: 84dvh; padding-top: 24px; padding-bottom: 24px; padding-left: 22px; padding-right: 22px; border-radius: 22px; display: flex; flex-direction: column; background-color: #eef3ec;">';
+        <div class="w-100 p-3 d-flex justify-content-center align-items-center min-vh-100" style="background-color: #e6e7e6;">
+            <div class="w-100 p-4 d-flex flex-column overflow-hidden shadow-sm" style="max-width: 390px; height: 84dvh; max-height: 844px; border-radius: 22px; background-color: #eef3ec;">';
     }
 
-    private function fermer_cadre_mobile() {
+    private function fermer_cadre_mobile(): string
+    {
         return '
             </div>
         </div>';
     }
 
-    private function en_tete_ecran($titre) {
+    private function en_tete_ecran(string $titre): string
+    {
         return '
-        <div style="margin-bottom: 14px;">
-            <h1 style="font-size: 1.55rem; font-weight: 700; color: #1a1f1b; margin-top: 0; margin-bottom: 0;">
-                ' . e($titre) . '
-            </h1>
+        <div class="mb-2 flex-shrink-0">
+            <h1 class="h3 fw-bold mb-0" style="color: #1a1f1b;">' . e($titre) . '</h1>
         </div>';
     }
 
-    private function logo_0gachi($largeur = 220) {
+    private function logo_0gachi(int $largeur = 220): string
+    {
         return '
-        <div style="text-align: center; margin-top: 18px; margin-bottom: 22px;">
+        <div class="text-center my-2 flex-shrink-0">
             <img src="assets/logo-0gachi.png"
                  alt="0Gachi"
-                 style="max-width: ' . (int) $largeur . 'px; width: 100%; height: auto; mix-blend-mode: multiply;">
+                 class="img-fluid"
+                 style="max-width: ' . $largeur . 'px; mix-blend-mode: multiply;">
         </div>';
     }
 
-    private function selecteur_profil($actif, $lien_habitant, $lien_commercant) {
+    private function selecteur_profil(string $actif, string $lien_habitant, string $lien_commercant): string
+    {
         $est_habitant = ($actif === 'habitant');
 
-        $style_habitant = $est_habitant
-            ? 'background-color: #557b49; color: #ffffff; font-weight: 600;'
-            : 'background-color: transparent; color: #2b332c; font-weight: 500;';
-
-        $style_commercant = !$est_habitant
-            ? 'background-color: #557b49; color: #ffffff; font-weight: 600;'
-            : 'background-color: transparent; color: #2b332c; font-weight: 500;';
+        $classe_habitant = $est_habitant ? 'btn btn-sm btn-gachi fw-semibold rounded-3' : 'btn btn-sm btn-white bg-white border fw-medium rounded-3';
+        $classe_commercant = !$est_habitant ? 'btn btn-sm btn-gachi fw-semibold rounded-3' : 'btn btn-sm btn-white bg-white border fw-medium rounded-3';
 
         return '
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background-color: #e2e9df; padding: 4px; border-radius: 14px; margin-bottom: 18px;">
-            <a href="' . e($lien_habitant) . '"
-               style="text-align: center; text-decoration: none; padding-top: 9px; padding-bottom: 9px; padding-left: 12px; padding-right: 12px; border-radius: 11px; font-size: 0.92rem; ' . $style_habitant . '">
-                Habitant
-            </a>
-            <a href="' . e($lien_commercant) . '"
-               style="text-align: center; text-decoration: none; padding-top: 9px; padding-bottom: 9px; padding-left: 12px; padding-right: 12px; border-radius: 11px; font-size: 0.92rem; ' . $style_commercant . '">
-                Commerçant
-            </a>
+        <div class="row g-2 mb-4 flex-shrink-0">
+            <div class="col-6">
+                <a href="' . e($lien_habitant) . '" class="' . $classe_habitant . ' w-100 py-2">Habitant</a>
+            </div>
+            <div class="col-6">
+                <a href="' . e($lien_commercant) . '" class="' . $classe_commercant . ' w-100 py-2">Commerçant</a>
+            </div>
         </div>';
     }
 
-    private function libelle_avec_etoile_rouge($texte_libelle, $obligatoire) {
+    private function icone_champ(string $nom): string
+    {
+        $attributs = 'width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4d7743" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+
+        switch ($nom) {
+            case 'email':
+                return '<svg ' . $attributs . '><rect x="2" y="4" width="20" height="16" rx="2"></rect><polyline points="22,6 12,13 2,6"></polyline></svg>';
+
+            case 'mdp':
+                return '<svg ' . $attributs . '><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+            case 'nom_commerce':
+                return '<svg ' . $attributs . '><path d="M3 9l1-5h16l1 5"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-6h6v6"></path></svg>';
+
+            case 'adresse':
+                return '<svg ' . $attributs . '><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+
+            case 'prenom':
+            case 'nom':
+            default:
+                return '<svg ' . $attributs . '><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+        }
+    }
+
+    private function libelle_avec_etoile_rouge(string $texte_libelle, bool $obligatoire): string
+    {
         if (!$obligatoire) {
             return e($texte_libelle);
         }
@@ -83,7 +111,8 @@ class Vue_connexion extends Vue_Generique {
         return e($texte_libelle) . ' ' . $etoile_rouge;
     }
 
-    private function champ_maquette($libelle, $nom, $type = 'text', $valeur = '', $obligatoire = true) {
+    private function champ_maquette(string $libelle, string $nom, string $type = 'text', string $valeur = '', bool $obligatoire = true): string
+    {
         $autocomplete = '';
         if ($nom === 'email') {
             $autocomplete = ' autocomplete="email"';
@@ -94,88 +123,66 @@ class Vue_connexion extends Vue_Generique {
         $attribut_requis = $obligatoire ? ' required' : '';
         $libelle_html = $this->libelle_avec_etoile_rouge($libelle, $obligatoire);
         $a_valeur = ($valeur !== '');
-
         $style_libelle = $a_valeur
             ? 'display: none;'
-            : 'position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #7a837b; font-size: 0.95rem; pointer-events: none; margin-bottom: 0;';
+            : 'position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #7a837b; font-size: 0.95rem; pointer-events: none; margin-bottom: 0;';
 
         return '
-        <div style="margin-bottom: 12px; position: relative;">
-            <label for="' . e($nom) . '" style="' . $style_libelle . '">
-                ' . $libelle_html . '
-            </label>
-            <input type="' . e($type) . '"
-                   id="' . e($nom) . '"
-                   name="' . e($nom) . '"
-                   value="' . e($valeur) . '"
-                   aria-label="' . e($libelle) . '"'
+        <div class="input-group mb-3 flex-shrink-0">
+            <span class="input-group-text bg-white border-0 rounded-start-4 ps-3 pe-2 py-3" style="color: #4d7743;">
+                ' . $this->icone_champ($nom) . '
+            </span>
+            <div class="position-relative flex-grow-1">
+                <label for="' . e($nom) . '" style="' . $style_libelle . '">
+                    ' . $libelle_html . '
+                </label>
+                <input type="' . e($type) . '"
+                       id="' . e($nom) . '"
+                       name="' . e($nom) . '"
+                       value="' . e($valeur) . '"
+                       aria-label="' . e($libelle) . '"'
             . $autocomplete
             . $attribut_requis . '
-                   oninput="var lbl = this.previousElementSibling; if (lbl) { lbl.style.display = this.value.length > 0 ? \'none\' : \'block\'; }"
-                   style="width: 100%; background-color: #ffffff; color: #1f2620; border: none; border-radius: 14px; padding-top: 13px; padding-bottom: 13px; padding-left: 16px; padding-right: 16px; font-size: 0.95rem; outline: none;">
+                       oninput="var etiquette = this.previousElementSibling; if (etiquette) { etiquette.style.display = this.value.length > 0 ? \'none\' : \'block\'; }"
+                       class="form-control bg-white border-0 rounded-end-4 rounded-start-0 py-3 px-3 shadow-none"
+                       style="font-size: 0.95rem; color: #1f2620;">
+            </div>
         </div>';
     }
 
-    private function champ_allergenes($valeur = '') {
-        $a_valeur = ($valeur !== '');
-
-        $style_libelle = $a_valeur
-            ? 'display: none;'
-            : 'position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #7a837b; font-size: 0.95rem; pointer-events: none; margin-bottom: 0;';
-
-        return '
-        <div style="margin-bottom: 12px; position: relative;">
-            <label for="allergenes" style="' . $style_libelle . '">
-                Allergènes
-            </label>
-            <input type="text"
-                   id="allergenes"
-                   name="allergenes"
-                   value="' . e($valeur) . '"
-                   aria-label="Allergènes"
-                   oninput="var lbl = this.previousElementSibling; if (lbl) { lbl.style.display = this.value.length > 0 ? \'none\' : \'block\'; }"
-                   style="width: 100%; background-color: #ffffff; color: #1f2620; border: none; border-radius: 14px; padding-top: 13px; padding-bottom: 13px; padding-left: 16px; padding-right: 38px; font-size: 0.95rem; outline: none;">
-            <span style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #5a635b; font-size: 1.1rem; pointer-events: none;">
-                ›
-            </span>
-        </div>';
-    }
-
-    private function boutons_bas($texte_principal, $type_principal, $texte_secondaire, $lien_secondaire) {
-        $bouton_primaire = '';
+    private function boutons_bas(string $texte_principal, string $type_principal, string $texte_secondaire, string $lien_secondaire): string
+    {
         if ($type_principal === 'submit') {
             $bouton_primaire = '
-            <button type="submit"
-                    style="width: 100%; background-color: #557b49; color: #ffffff; border: none; border-radius: 14px; padding-top: 13px; padding-bottom: 13px; padding-left: 16px; padding-right: 16px; font-size: 0.98rem; font-weight: 600; cursor: pointer;">
+            <button type="submit" class="btn btn-gachi w-100 fw-semibold rounded-4 py-2">
                 ' . e($texte_principal) . '
             </button>';
         } else {
             $bouton_primaire = '
-            <a href="' . e($type_principal) . '"
-               style="display: block; text-align: center; text-decoration: none; width: 100%; background-color: #557b49; color: #ffffff; border: none; border-radius: 14px; padding-top: 13px; padding-bottom: 13px; padding-left: 16px; padding-right: 16px; font-size: 0.98rem; font-weight: 600;">
+            <a href="' . e($type_principal) . '" class="btn btn-gachi w-100 fw-semibold rounded-4 py-2">
                 ' . e($texte_principal) . '
             </a>';
         }
 
         $bouton_secondaire = '
-        <a href="' . e($lien_secondaire) . '"
-           style="display: block; text-align: center; text-decoration: none; width: 100%; background-color: #ffffff; color: #2f4f27; border: 2px solid #557b49; border-radius: 14px; padding-top: 12px; padding-bottom: 12px; padding-left: 16px; padding-right: 16px; font-size: 0.98rem; font-weight: 600;">
+        <a href="' . e($lien_secondaire) . '" class="btn btn-outline-gachi w-100 fw-semibold rounded-4 py-2">
             ' . e($texte_secondaire) . '
         </a>';
 
         return '
-        <div style="display: grid; gap: 12px; margin-top: auto; padding-top: 24px; margin-bottom: 21px;">
+        <div class="d-grid gap-2 mt-auto pt-3 mb-2 flex-shrink-0">
             ' . $bouton_primaire . '
             ' . $bouton_secondaire . '
         </div>';
     }
 
-    public function ecran_accueil() {
+    public function ecran_accueil(): void
+    {
         echo $this->ouvrir_cadre_mobile();
 
         echo '
-        <div style="margin-top: 48px; padding-top: 16px; text-align: center;">
-            ' . $this->logo_0gachi(350) . '
+        <div class="mt-4 pt-2 text-center">
+            ' . $this->logo_0gachi(320) . '
         </div>';
 
         echo $this->boutons_bas(
@@ -188,7 +195,8 @@ class Vue_connexion extends Vue_Generique {
         echo $this->fermer_cadre_mobile();
     }
 
-    public function form_connexion($email = '') {
+    public function form_connexion(string $email = ''): void
+    {
         $profil_actif = 'habitant';
         if (isset($_GET['profil']) && $_GET['profil'] === 'commercant') {
             $profil_actif = 'commercant';
@@ -196,21 +204,22 @@ class Vue_connexion extends Vue_Generique {
 
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<div style="display: flex; flex-direction: column; flex-grow: 1;">';
+        echo '<div class="d-flex flex-column flex-grow-1 min-h-0">';
         echo $this->en_tete_ecran('Connexion');
-        echo $this->logo_0gachi(300);
+        echo $this->logo_0gachi(260);
         echo $this->selecteur_profil(
             $profil_actif,
             'index.php?module=connexion&action=connexion&profil=habitant',
             'index.php?module=connexion&action=connexion&profil=commercant'
         );
 
-        echo '
-        <form method="post" action="index.php?module=connexion&action=connexion&profil=' . e($profil_actif) . '" style="display: flex; flex-direction: column; flex-grow: 1;">';
+        echo '<form method="post" action="index.php?module=connexion&action=connexion&profil=' . e($profil_actif) . '" class="d-flex flex-column flex-grow-1 min-h-0">';
         echo $this->jeton();
         echo '<input type="hidden" name="profil" value="' . e($profil_actif) . '">';
+        echo '<div class="flex-grow-1 overflow-auto">';
         echo $this->champ_maquette('Adresse e-mail *', 'email', 'email', $email, true);
         echo $this->champ_maquette('Mot de passe *', 'mdp', 'password', '', true);
+        echo '</div>';
         echo $this->boutons_bas(
             'Se connecter',
             'submit',
@@ -223,41 +232,41 @@ class Vue_connexion extends Vue_Generique {
         echo $this->fermer_cadre_mobile();
     }
 
-    public function form_inscription($type, $valeurs = []) {
-        $v = function ($cle) use ($valeurs) {
-            return isset($valeurs[$cle]) ? $valeurs[$cle] : '';
-        };
+    public function form_inscription(string $type, array $valeurs = []): void
+    {
+        $valeur = static fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
 
         $est_commercant = ($type === 'commercant');
         $profil_actif = $est_commercant ? 'commercant' : 'habitant';
 
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<div style="display: flex; flex-direction: column; flex-grow: 1;">';
+        echo '<div class="d-flex flex-column flex-grow-1 min-h-0">';
         echo $this->en_tete_ecran('Inscription');
-        echo $this->logo_0gachi(300);
+        echo $this->logo_0gachi(220);
         echo $this->selecteur_profil(
             $profil_actif,
             'index.php?module=connexion&action=inscription&type=habitant',
             'index.php?module=connexion&action=inscription&type=commercant'
         );
 
-        echo '
-        <form method="post" action="index.php?module=connexion&action=inscription&type=' . e($type) . '" style="display: flex; flex-direction: column; flex-grow: 1;">';
+        echo '<form method="post" action="index.php?module=connexion&action=inscription&type=' . e($type) . '" class="d-flex flex-column flex-grow-1 min-h-0">';
         echo $this->jeton();
+        echo '<div class="flex-grow-1 overflow-auto">';
 
         if ($est_commercant) {
-            echo $this->champ_maquette('Nom du commerce *', 'nom_commerce', 'text', $v('nom_commerce'), true);
-            echo $this->champ_maquette('Adresse *', 'adresse', 'text', $v('adresse'), true);
-            echo $this->champ_maquette('Adresse e-mail *', 'email', 'email', $v('email'), true);
+            echo $this->champ_maquette('Nom du commerce *', 'nom_commerce', 'text', $valeur('nom_commerce'), true);
+            echo $this->champ_maquette('Adresse *', 'adresse', 'text', $valeur('adresse'), true);
+            echo $this->champ_maquette('Adresse e-mail *', 'email', 'email', $valeur('email'), true);
             echo $this->champ_maquette('Mot de passe *', 'mdp', 'password', '', true);
         } else {
-            echo $this->champ_maquette('Prénom *', 'prenom', 'text', $v('prenom'), true);
-            echo $this->champ_maquette('Nom *', 'nom', 'text', $v('nom'), true);
-            echo $this->champ_maquette('Adresse e-mail *', 'email', 'email', $v('email'), true);
+            echo $this->champ_maquette('Prénom *', 'prenom', 'text', $valeur('prenom'), true);
+            echo $this->champ_maquette('Nom *', 'nom', 'text', $valeur('nom'), true);
+            echo $this->champ_maquette('Adresse e-mail *', 'email', 'email', $valeur('email'), true);
             echo $this->champ_maquette('Mot de passe *', 'mdp', 'password', '', true);
-            echo $this->champ_allergenes($v('allergenes'));
         }
+
+        echo '</div>';
 
         $lien_deja_compte = 'index.php?module=connexion&action=connexion&profil=' . $profil_actif;
 
@@ -273,39 +282,38 @@ class Vue_connexion extends Vue_Generique {
         echo $this->fermer_cadre_mobile();
     }
 
-    public function message($texte, $type = 'danger') {
-        $couleur_fond = ($type === 'success') ? '#d1e7dd' : '#f8d7da';
-        $couleur_texte = ($type === 'success') ? '#0f5132' : '#842029';
-        $couleur_bordure = ($type === 'success') ? '#badbcc' : '#f5c2c7';
+    public function message(string $texte, string $type = 'danger'): void
+    {
+        $classe_alerte = ($type === 'success') ? 'alert-success' : 'alert-danger';
 
         echo '
-        <div style="width: 100%; padding-left: 16px; padding-right: 16px; padding-top: 10px; display: flex; justify-content: center;">
-            <div style="width: 100%; max-width: 390px; background-color: ' . $couleur_fond . '; color: ' . $couleur_texte . '; border: 1px solid ' . $couleur_bordure . '; border-radius: 12px; padding-top: 10px; padding-bottom: 10px; padding-left: 14px; padding-right: 14px; font-size: 0.875rem;">
+        <div class="w-100 px-3 pt-2 d-flex justify-content-center">
+            <div class="alert ' . $classe_alerte . ' w-100 rounded-3 py-2 px-3 small mb-0" style="max-width: 390px;">
                 ' . e($texte) . '
             </div>
         </div>';
     }
 
-    public function deja_connecte($nom) {
+    public function deja_connecte(string $nom): void
+    {
         echo $this->ouvrir_cadre_mobile();
 
         echo '
-        <div style="margin-top: auto; margin-bottom: auto; text-align: center;">
-            ' . $this->logo_0gachi(300) . '
-            <p style="margin-bottom: 20px; color: #1f2620;">
-                Vous êtes déjà connecté : <strong style="color: #557b49;">' . e($nom) . '</strong>.
+        <div class="my-auto text-center">
+            ' . $this->logo_0gachi(260) . '
+            <p class="mb-4" style="color: #1f2620;">
+                Vous êtes déjà connecté : <strong class="text-gachi">' . e($nom) . '</strong>.
             </p>
-            <div style="display: grid; gap: 10px;">
-                <a href="index.php?module=offre&action=liste"
-                   style="display: block; text-align: center; text-decoration: none; background-color: #557b49; color: #ffffff; font-weight: 600; border-radius: 14px; padding-top: 12px; padding-bottom: 12px;">
+            <div class="d-grid gap-2">
+                <a href="index.php?module=offre&action=liste" class="btn btn-gachi fw-semibold rounded-4 py-2">
                     Voir les offres
                 </a>
-                <a href="index.php?module=connexion&action=deconnexion"
-                   style="display: block; text-align: center; text-decoration: none; background-color: #ffffff; color: #2f4f27; border: 2px solid #557b49; border-radius: 14px; padding-top: 11px; padding-bottom: 11px; font-weight: 600;">
+                <a href="index.php?module=connexion&action=deconnexion" class="btn btn-outline-gachi fw-semibold rounded-4 py-2">
                     Se déconnecter
                 </a>
             </div>
         </div>';
+
         echo $this->fermer_cadre_mobile();
     }
 }

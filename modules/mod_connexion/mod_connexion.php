@@ -1,16 +1,26 @@
 <?php
-if (!defined('APP_SECURE')) die('Accès interdit.');
-require_once('cont_connexion.php');
 
-class Mod_connexion {
-    private $controleur;
+declare(strict_types=1);
 
-    public function __construct() {
+if (!defined('APP_SECURE')) {
+    die('Accès interdit.');
+}
+
+require_once __DIR__ . '/cont_connexion.php';
+
+class Mod_connexion
+{
+    private Cont_connexion $controleur;
+
+    public function __construct()
+    {
         $this->controleur = new Cont_connexion();
     }
 
-    public function exec() {
-        $action = isset($_GET['action']) ? $_GET['action'] : 'accueil';
+    public function exec(): void
+    {
+        $action = (string) ($_GET['action'] ?? 'accueil');
+
         switch ($action) {
             case 'accueil':
                 $this->controleur->ecran_accueil();
@@ -34,7 +44,8 @@ class Mod_connexion {
         }
     }
 
-    public function print_content() {
+    public function print_content(): string
+    {
         return $this->controleur->print_content();
     }
 }
