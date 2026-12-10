@@ -20,6 +20,14 @@ class Mod_reservation {
                 $this->controleur->confirmation();
                 break;
 
+            case 'valider_retrait':
+                $this->controleur->valider_retrait();
+                break;
+
+            case 'confirmer_retrait':
+                $this->controleur->confirmer_retrait();
+                break;
+
             default:
                 echo "<p>Action inconnue.</p>";
                 break;
