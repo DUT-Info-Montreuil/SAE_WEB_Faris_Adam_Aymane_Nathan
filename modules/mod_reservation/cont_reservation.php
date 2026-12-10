@@ -12,6 +12,10 @@ class Cont_reservation {
         $this->vue = new Vue_reservation();
     }
 
+    private function estCommercant() {
+        return isset($_SESSION['role']) && $_SESSION['role'] === 'commercant';
+    }
+
     public function reserver() {
         // Seul un habitant connecté peut réserver
         if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'habitant') {
@@ -44,6 +48,44 @@ class Cont_reservation {
             return;
         }
         $this->vue->confirmation($reservation);
+    }
+
+    public function valider_retrait() {
+        if (!$this->estCommercant()) {
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $code = isset($_POST['code']) ? strtoupper(trim($_POST['code'])) : '';
+        if ($code === '') {
+            $this->vue->formulaire_retrait();
+            return;
+        }
+
+        $reservation = $this->modele->getReservationParCode($code, $_SESSION['id']);
+        if (!$reservation) {
+            $this->vue->formulaire_retrait("Code introuvable pour votre commerce.");
+            return;
+        }
+        if ($reservation['statut'] !== 'reservee') {
+            $this->vue->formulaire_retrait("Ce panier a déjà été retiré.");
+            return;
+        }
+        $this->vue->carte_retrait($reservation);
+    }
+
+    public function confirmer_retrait() {
+        if (!$this->estCommercant()) {
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $id = (int) (isset($_POST['id_reservation']) ? $_POST['id_reservation'] : 0);
+        if ($this->modele->validerRetrait($id, $_SESSION['id'])) {
+            $this->vue->retrait_valide();
+        } else {
+            $this->vue->formulaire_retrait("Impossible de valider ce retrait.");
+        }
     }
 
     public function print_content() {
