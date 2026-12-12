@@ -4,3 +4,38 @@ nav a:hover { text-decoration: underline; }
 .carte-offre { transition: box-shadow .15s ease-in-out; }
 .carte-offre:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
 .prix { font-weight: 700; color: #198754; }
+
+.bg-gachi {
+    background-color: #4d7743 !important;
+    color: #ffffff !important;
+}
+
+.text-gachi {
+    color: #4d7743 !important;
+}
+
+.btn-gachi {
+    background-color: #557b49;
+    border-color: #557b49;
+    color: #ffffff;
+}
+
+.btn-gachi:hover,
+.btn-gachi:focus {
+    background-color: #45663b;
+    border-color: #45663b;
+    color: #ffffff;
+}
+
+.btn-outline-gachi {
+    background-color: #ffffff;
+    border-color: #4d7743;
+    color: #4d7743;
+}
+
+.btn-outline-gachi:hover,
+.btn-outline-gachi:focus {
+    background-color: #eef3ec;
+    border-color: #4d7743;
+    color: #4d7743;
+}
