@@ -1,14 +1,139 @@
 $(function () {
+
     const formulaire = $('#form-recherche-offres');
     const resultats = $('#resultats-offres');
     const etat = $('#etat-recherche-offres');
+
     let requete;
 
+    if (!formulaire.length) {
+        return;
+    }
+
+    const fiche = document.getElementById('fiche-offre');
+
+    // Transformer la date au format français
+    function dateFr(date) {
+        return date.slice(8, 10) + '/' +
+            date.slice(5, 7) + '/' +
+            date.slice(0, 4);
+    }
+
+    // Transformer l'heure au format 18h00
+    function heureFr(date) {
+        return date.slice(11, 13) + 'h' +
+            date.slice(14, 16);
+    }
+
+    // Préparer les informations de retrait
+    function retrait(offre) {
+
+        const debut = offre.heure_debut_retrait;
+        const fin = offre.heure_limite_retrait;
+
+        if (dateFr(debut) === dateFr(fin)) {
+            return dateFr(debut) + ' · ' +
+                heureFr(debut) + ' – ' +
+                heureFr(fin);
+        }
+
+        return dateFr(debut) + ' à ' +
+            heureFr(debut) + ' → ' +
+            dateFr(fin) + ' à ' +
+            heureFr(fin);
+    }
+
+    // Ouvrir la fenêtre de détail
+    function ouvrirFiche(offre, prix) {
+
+        $('#fiche-nom').text(offre.nom_produit);
+
+        $('#fiche-prix').text(prix);
+
+        $('#fiche-stock').text(
+            'En stock : ' + offre.quantite_disponible
+        );
+
+        $('#fiche-description').text(
+            offre.description || 'Aucune description renseignée.'
+        );
+
+        $('#fiche-retrait').text(retrait(offre));
+
+        $('#fiche-commerce').text(offre.nom_commerce);
+
+        $('#fiche-adresse').text(offre.adresse);
+
+        $('#fiche-categorie').text(offre.categorie || '');
+
+        fiche.showModal();
+    }
+
+    // Afficher les cartes sur l'accueil
+    function afficherOffres(offres) {
+
+        resultats.empty();
+
+        if (offres.length === 0) {
+            resultats.text(
+                'Aucune offre disponible pour cette recherche.'
+            );
+            return;
+        }
+
+        offres.forEach(function (offre) {
+
+            const prix = Number(offre.prix)
+                .toFixed(2)
+                .replace('.', ',') + ' €';
+
+            const carte = $('<article class="offre-accueil">');
+
+            const bouton = $(
+                '<button type="button" class="btn btn-outline-gachi">'
+            ).text('Voir plus');
+
+            bouton.on('click', function () {
+                ouvrirFiche(offre, prix);
+            });
+
+            carte.append(
+
+                $('<span class="tarif-offre">')
+                    .text(prix),
+
+                $('<h3>')
+                    .text(offre.nom_produit),
+
+                $('<p class="commerce-offre">')
+                    .text(offre.nom_commerce),
+
+                $('<p class="horaire-offre">')
+                    .text('Retrait le ' + retrait(offre)),
+
+                bouton
+            );
+
+            resultats.append(carte);
+        });
+    }
+
+    // Fermer la fenêtre
+    $('#fermer-fiche').on('click', function () {
+        fiche.close();
+    });
+
+    // Afficher les offres au chargement de la page
+    afficherOffres(JSON.parse(resultats.attr('data-offres')));
+
+    // Filtre par catégorie
     $('#categorie').on('change', function () {
         formulaire.trigger('submit');
     });
 
+    // Recherche avec Ajax
     formulaire.on('submit', function (event) {
+
         event.preventDefault();
 
         if (requete) {
@@ -22,49 +147,20 @@ $(function () {
             method: 'GET',
             dataType: 'json',
             data: formulaire.serialize()
-        }).done(function (donnees) {
-            resultats.empty();
+        })
 
-            if (donnees.offres.length === 0) {
-                resultats.append(
-                    $('<p class="text-muted">').text('Aucun panier disponible pour le moment.')
-                );
-            } else {
-                const grille = $('<div class="row g-3">');
+            .done(function (donnees) {
 
-                donnees.offres.forEach(function (offre) {
-                    const corps = $('<div class="card-body">');
-                    const prix = Number(offre.prix).toLocaleString('fr-FR', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    });
+                afficherOffres(donnees.offres);
 
-                    corps.append(
-                        $('<h3 class="h5 card-title">').text(offre.nom_produit),
-                        $('<p class="text-muted mb-1">').text(offre.nom_commerce),
-                        $('<p class="prix mb-1">').text(prix + ' €'),
-                        $('<p class="small mb-3">')
-                            .text('Retrait : ' + offre.heure_debut_retrait + ' → ' + offre.heure_limite_retrait)
-                            .append($('<br>'), 'Reste : ' + offre.quantite_disponible),
-                        $('<a class="btn btn-success btn-sm">')
-                            .attr('href', 'index.php?module=offre&action=detail&id=' + encodeURIComponent(offre.id_offre))
-                            .text('Voir')
-                    );
+                etat.text('');
+            })
 
-                    grille.append(
-                        $('<div class="col-12 col-md-6 col-lg-4">')
-                            .append($('<div class="card carte-offre h-100">').append(corps))
-                    );
-                });
+            .fail(function (xhr, statut) {
 
-                resultats.append(grille);
-            }
-
-            etat.text('');
-        }).fail(function (xhr, statut) {
-            if (statut !== 'abort') {
-                etat.text('La recherche a échoué. Réessaie dans un instant.');
-            }
-        });
+                if (statut !== 'abort') {
+                    etat.text('La recherche a échoué.');
+                }
+            });
     });
 });

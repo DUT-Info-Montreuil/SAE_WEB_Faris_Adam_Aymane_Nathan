@@ -5,11 +5,12 @@ require_once('connexion.php');
 class Modele_offre extends connexion {
 
     private $select = "
-        SELECT o.id_offre, o.nom_produit, o.description, o.prix,
-               o.quantite_disponible, o.heure_debut_retrait, o.heure_limite_retrait,
-               c.nom_commerce, c.adresse
-        FROM offre o
-        JOIN commercant c ON c.id_commercant = o.id_commercant";
+    SELECT o.id_offre, o.nom_produit, o.description, o.prix,
+           o.categorie, o.quantite_disponible,
+           o.heure_debut_retrait, o.heure_limite_retrait,
+           c.nom_commerce, c.adresse
+    FROM offre o
+    JOIN commercant c ON c.id_commercant = o.id_commercant";
 
     // Offres encore disponibles, de commerçants validés
     public function getOffresDisponibles($motCle = '', $categorie = '') {
