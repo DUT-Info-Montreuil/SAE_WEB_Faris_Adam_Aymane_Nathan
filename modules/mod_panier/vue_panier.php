@@ -5,16 +5,22 @@ require_once __DIR__ . '/../../composants/menu_nav/comp_menu_nav.php';
 
 class Vue_panier extends Vue_generique {
     private function debut() {
-        echo '<div class="mx-auto my-3 rounded-4 overflow-hidden"
-                   style="max-width:390px;width:100%;background:#eef3ec">
-                <div class="p-3">
-                    <h2 class="fw-bold mb-4">Mon panier</h2>';
+        echo '<div class="page-mobile">
+        <div class="cadre-mobile">
+            <div class="contenu-mobile p-3">
+                <h2 class="fw-bold mb-4">Mon panier</h2>';
     }
-
     private function fin() {
         $menu = new Comp_menu_nav();
-        echo '<a class="btn btn-outline-gachi w-100 my-3" href="index.php?module=offre&amp;action=liste">
-                Continuer mes achats</a></div>' . $menu->affiche() . '</div>';
+
+        echo '<a class="btn btn-outline-gachi w-100 my-3"
+             href="index.php?module=offre&amp;action=liste">
+             Continuer mes achats
+          </a>
+          </div>'
+            . $menu->affiche() .
+            '</div>
+          </div>';
     }
 
     public function erreur($texte) {
@@ -32,7 +38,12 @@ class Vue_panier extends Vue_generique {
             echo '<p class="alert alert-info">' . e($message) . '</p>';
         }
         if (!$lignes) {
-            echo '<p>Ton panier est vide.</p>';
+            echo '<p class="my-auto text-center fw-bold text-gachi">
+            Votre panier est vide
+          </p>';
+
+            $this->fin();
+            return;
         }
 
         foreach ($lignes as $o) {
@@ -67,7 +78,7 @@ class Vue_panier extends Vue_generique {
                 </form>
             </article>';
         }
-        echo '<div class="d-flex justify-content-between fs-5 fw-bold px-2">
+        echo '<div class="mt-auto d-flex justify-content-between fs-5 fw-bold px-2">
                 <span>Total</span><span class="text-gachi">' . number_format($total / 100, 2, ',', ' ') . ' €</span>
               </div>';
         if ($lignes) {
