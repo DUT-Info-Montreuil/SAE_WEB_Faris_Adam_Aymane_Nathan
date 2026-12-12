@@ -1,0 +1,131 @@
+diff --git a/modules/mod_panier/cont_panier.php b/modules/mod_panier/cont_panier.php
+index 1aa0c7b..e13cd78 100644
+--- a/modules/mod_panier/cont_panier.php
++++ b/modules/mod_panier/cont_panier.php
+@@ -58,6 +58,11 @@ class Cont_panier {
+             $this->erreur('Formulaire expiré. Rechargez la page.');
+             return;
+         }
++        $id = $_SESSION['id'];
++        if (in_array($action, ['acheter', 'payer', 'annuler'], true)) {
++            $this->paiement($action, $id);
++            return;
++        }
+         $offre = filter_input(INPUT_POST, 'id_offre', FILTER_VALIDATE_INT);
+         if (!$offre || $offre < 1) {
+             http_response_code(400);
+@@ -65,7 +70,7 @@ class Cont_panier {
+             return;
+         }
+ 
+-        $id = $_SESSION['id'];
++        unset($_SESSION['paiement'][$id]);
+         $quantite = $_SESSION['panier'][$id][$offre] ?? 0;
+         if ($action === 'ajouter') {
+             $stock = $this->modele->stock($offre);
+@@ -85,6 +90,41 @@ class Cont_panier {
+         exit;
+     }
+ 
++    private function paiement($action, $id) {
++        $panier = $_SESSION['panier'][$id] ?? [];
++        $recap = $_SESSION['paiement'][$id] ?? null;
++        if ($action === 'acheter') {
++            $contenu = $this->modele->lire($panier);
++            if ($panier && !$contenu['actualise']) {
++                $reference = bin2hex(random_bytes(16));
++                $_SESSION['paiement'][$id] = [
++                    'reference' => $reference,
++                    'panier' => $panier,
++                    'lignes' => $contenu['lignes']
++                ];
++                $this->vue->paiement($contenu, $reference);
++                return;
++            }
++            $message = 'Vérifie ton panier avant de payer.';
++        } elseif (!$recap || $recap['reference'] !== ($_POST['reference'] ?? '')) {
++            $message = 'Ce paiement a déjà été traité ou a expiré.';
++        } else {
++            // Le même formulaire ne peut pas servir deux fois.
++            unset($_SESSION['paiement'][$id]);
++            if ($action === 'annuler') {
++                $message = 'Paiement annulé. Ton panier est conservé.';
++            } elseif ($this->modele->payer($id, $panier, $recap)) {
++                unset($_SESSION['panier'][$id]);
++                $message = 'Paiement simulé validé. Aucun débit réel.';
++            } else {
++                $message = 'Paiement non effectué. Vérifie ton panier et les stocks.';
++            }
++        }
++        $_SESSION['message_panier'][$id] = $message;
++        header('Location: index.php?module=panier&action=liste', true, 303);
++        exit;
++    }
++
+     public function erreur($texte) {
+         $this->vue->erreur($texte);
+     }
+diff --git a/modules/mod_panier/mod_panier.php b/modules/mod_panier/mod_panier.php
+index 2da8bf2..43dc641 100644
+--- a/modules/mod_panier/mod_panier.php
++++ b/modules/mod_panier/mod_panier.php
+@@ -13,7 +13,7 @@ class Mod_panier {
+         $action = $_GET['action'] ?? 'liste';
+         if ($action === 'liste') {
+             $this->controleur->liste();
+-        } elseif (in_array($action, ['ajouter', 'diminuer', 'retirer'], true)) {
++        } elseif (in_array($action, ['ajouter', 'diminuer', 'retirer', 'acheter', 'payer', 'annuler'], true)) {
+             $this->controleur->modifier($action);
+         } else {
+             http_response_code(404);
+diff --git a/modules/mod_panier/vue_panier.php b/modules/mod_panier/vue_panier.php
+index b9946b6..39d0a2a 100644
+--- a/modules/mod_panier/vue_panier.php
++++ b/modules/mod_panier/vue_panier.php
+@@ -29,7 +29,7 @@ class Vue_panier extends Vue_generique {
+     public function liste($lignes, $total, $message) {
+         $this->debut();
+         if ($message !== '') {
+-            echo '<p class="alert alert-warning">' . e($message) . '</p>';
++            echo '<p class="alert alert-info">' . e($message) . '</p>';
+         }
+         if (!$lignes) {
+             echo '<p>Ton panier est vide.</p>';
+@@ -70,6 +70,37 @@ class Vue_panier extends Vue_generique {
+         echo '<div class="d-flex justify-content-between fs-5 fw-bold px-2">
+                 <span>Total</span><span class="text-gachi">' . number_format($total / 100, 2, ',', ' ') . ' €</span>
+               </div>';
++        if ($lignes) {
++            echo '<form method="post" action="index.php?module=panier&amp;action=acheter">
++                <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
++                <button class="btn btn-gachi w-100 mt-3">Acheter</button>
++            </form>';
++        }
++        $this->fin();
++    }
++
++    public function paiement($contenu, $reference) {
++        $this->debut();
++        $total = number_format($contenu['total'] / 100, 2, ',', ' ');
++        echo '<h3 class="h5 fw-bold">Paiement simulé</h3>
++            <p class="small">Aucun débit réel. Vérifie tes articles avant de confirmer.</p>';
++        foreach ($contenu['lignes'] as $o) {
++            echo '<article class="bg-white rounded-4 p-3 mb-2">
++                <strong>' . e($o['nom_produit']) . '</strong>
++                <div>' . e($o['nom_commerce']) . '</div>
++                <div class="small">Retrait du ' . date('d/m/Y à H:i', strtotime($o['heure_debut_retrait'])) .
++                ' au ' . date('d/m/Y à H:i', strtotime($o['heure_limite_retrait'])) . '</div>
++                <div class="text-gachi fw-bold">' . (int) $o['quantite'] . ' × ' .
++                number_format($o['prix'], 2, ',', ' ') . ' € = ' .
++                number_format($o['sous_total'] / 100, 2, ',', ' ') . ' €</div></article>';
++        }
++        echo '<form method="post" action="index.php?module=panier&amp;action=payer">
++            <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
++            <input type="hidden" name="reference" value="' . e($reference) . '">
++            <button class="btn btn-gachi w-100 mt-3">Simuler le paiement de ' . $total . ' €</button>
++            <button class="btn btn-outline-gachi w-100 mt-2"
++                formaction="index.php?module=panier&amp;action=annuler">Annuler</button>
++        </form>';
+         $this->fin();
+     }
+ }
