@@ -56,24 +56,23 @@ class Modele_reservation extends connexion {
 
     public function getReservationParCode($code, $idCommercant) {
         $req = self::$bdd->prepare("
-            SELECT r.id_reservation, r.quantite, r.statut, h.prenom,
-                   o.nom_produit, o.heure_limite_retrait
-            FROM reservation r
-            JOIN offre o ON o.id_offre = r.id_offre
-            JOIN habitant h ON h.id_habitant = r.id_habitant
-            WHERE r.code_retrait = :code AND o.id_commercant = :commercant");
+        SELECT r.id_reservation, r.quantite, r.statut, h.prenom,
+               o.nom_produit, o.heure_limite_retrait
+        FROM reservation r
+        JOIN offre o ON o.id_offre = r.id_offre
+        JOIN habitant h ON h.id_habitant = r.id_habitant
+        WHERE r.code_retrait = :code AND o.id_commercant = :commercant");
         $req->execute([':code' => $code, ':commercant' => $idCommercant]);
         return $req->fetch();
     }
 
     public function validerRetrait($idReservation, $idCommercant) {
         $req = self::$bdd->prepare("
-            UPDATE reservation r
-            JOIN offre o ON o.id_offre = r.id_offre
-            SET r.statut = 'retiree', r.date_retrait = NOW()
-            WHERE r.id_reservation = :id
-              AND o.id_commercant = :commercant
-              AND r.statut = 'reservee'");
+        UPDATE reservation
+        SET statut = 'recuperee'
+        WHERE id_reservation = :id
+          AND statut = 'en_cours'
+          AND id_offre IN (SELECT id_offre FROM offre WHERE id_commercant = :commercant)");
         $req->execute([':id' => $idReservation, ':commercant' => $idCommercant]);
         return $req->rowCount() > 0;
     }

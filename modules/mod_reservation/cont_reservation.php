@@ -67,11 +67,21 @@ class Cont_reservation {
             $this->vue->formulaire_retrait("Code introuvable pour votre commerce.");
             return;
         }
-        if ($reservation['statut'] !== 'reservee') {
+        if ($reservation['statut'] === 'recuperee') {
             $this->vue->formulaire_retrait("Ce panier a déjà été retiré.");
             return;
         }
-        $this->vue->carte_retrait($reservation);
+        if ($reservation['statut'] === 'annulee') {
+            $this->vue->formulaire_retrait("Cette réservation a été annulée.");
+            return;
+        }
+
+        // Validation directe, sans étape de confirmation
+        if ($this->modele->validerRetrait((int) $reservation['id_reservation'], $_SESSION['id'])) {
+            $this->vue->retrait_valide($reservation);
+        } else {
+            $this->vue->formulaire_retrait("Impossible de valider ce retrait.");
+        }
     }
 
     public function confirmer_retrait() {

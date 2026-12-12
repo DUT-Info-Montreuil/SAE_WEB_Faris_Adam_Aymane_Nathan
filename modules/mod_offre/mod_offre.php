@@ -25,6 +25,18 @@ class Mod_offre {
                 $this->controleur->publier();
                 break;
 
+            case 'mes_offres':
+                $this->controleur->mes_offres();
+                break;
+
+            case 'modifier':
+                $this->controleur->modifier();
+                break;
+
+            case 'supprimer':
+                $this->controleur->supprimer();
+                break;
+
             default:
                 echo "<p>Action inconnue.</p>";
                 break;

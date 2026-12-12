@@ -98,7 +98,15 @@ class Vue_offre extends Vue_generique
         <p>Retrait : ' . e((string) ($o['heure_debut_retrait'] ?? '')) . ' → ' . e((string) ($o['heure_limite_retrait'] ?? '')) . '<br>
            Quantité restante : ' . (int) ($o['quantite_disponible'] ?? 0) . '</p>';
 
-        if ((int) ($o['quantite_disponible'] ?? 0) <= 0) {
+        $estProprietaire = (($_SESSION['role'] ?? '') === 'commercant')
+            && isset($_SESSION['id'])
+            && (int) $_SESSION['id'] === (int) ($o['id_commercant'] ?? 0);
+
+        if ($estProprietaire) {
+            echo '
+            <a class="btn btn-outline-success"
+               href="index.php?module=offre&action=modifier&id=' . (int) ($o['id_offre'] ?? 0) . '">Modifier cette offre</a>';
+        } elseif ((int) ($o['quantite_disponible'] ?? 0) <= 0) {
             echo '<p class="text-danger">Plus de panier disponible.</p>';
         } elseif (!isset($_SESSION['login'])) {
             echo '<p><a href="index.php?module=connexion&action=connexion">Connectez-vous</a> pour réserver ce panier.</p>';
@@ -118,6 +126,7 @@ class Vue_offre extends Vue_generique
     {
         echo $this->ouvrir_cadre_mobile();
         echo '<div class="alert alert-danger">' . e($texte) . '</div>';
+        echo '<a href="index.php?module=offre&action=liste">Retour aux offres</a>';
         echo $this->fermer_cadre_mobile();
     }
 
@@ -169,9 +178,113 @@ class Vue_offre extends Vue_generique
                 </div>
             </div>
             <button type="submit" class="btn btn-success">Publier</button>
-            <a class="btn btn-link" href="index.php?module=offre&action=liste">Annuler</a>
+            <a class="btn btn-link" href="index.php?module=offre&action=mes_offres">Annuler</a>
         </form>
         </div></div>';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
+    /**
+     * @param array<string, mixed> $v
+     */
+    public function form_modifier(array $v, string $erreur = ''): void
+    {
+        $val = static fn(string $cle): string => e((string) ($v[$cle] ?? ''));
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<h2 class="h3 mb-3">Modifier l\'offre</h2>';
+        if ($erreur !== '') {
+            echo '<div class="alert alert-danger">' . e($erreur) . '</div>';
+        }
+        echo '
+        <form method="post" action="index.php?module=offre&action=modifier">
+            <input type="hidden" name="csrf_token" value="' . e((string) ($_SESSION['csrf_token'] ?? '')) . '">
+            <input type="hidden" name="id_offre" value="' . (int) ($v['id_offre'] ?? 0) . '">
+            <div class="mb-3">
+                <label class="form-label" for="nom_produit">Nom du panier</label>
+                <input class="form-control" type="text" id="nom_produit" name="nom_produit" maxlength="100"
+                       value="' . $val('nom_produit') . '" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3" maxlength="500">' . $val('description') . '</textarea>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="prix">Prix (€)</label>
+                    <input class="form-control" type="number" id="prix" name="prix" min="0" step="0.01"
+                           value="' . $val('prix') . '" required>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="quantite">Quantité</label>
+                    <input class="form-control" type="number" id="quantite" name="quantite" min="0" max="999"
+                           value="' . $val('quantite') . '" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label class="form-label" for="debut">Début du retrait</label>
+                    <input class="form-control" type="datetime-local" id="debut" name="debut"
+                           value="' . $val('debut') . '" required>
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label" for="fin">Fin du retrait</label>
+                    <input class="form-control" type="datetime-local" id="fin" name="fin"
+                           value="' . $val('fin') . '" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+            <a class="btn btn-link" href="index.php?module=offre&action=mes_offres">Annuler</a>
+        </form>';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $offres
+     */
+    public function mes_offres(array $offres): void
+    {
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<h2 class="h3 mb-3">Mes offres</h2>';
+        echo '<a class="btn btn-success mb-3" href="index.php?module=offre&action=publier">+ Publier une offre</a>';
+
+        if (empty($offres)) {
+            echo '<p class="text-muted">Vous n\'avez publié aucune offre.</p>';
+            echo $this->fermer_cadre_mobile();
+            return;
+        }
+
+        $csrf = e((string) ($_SESSION['csrf_token'] ?? ''));
+
+        echo '<div style="display: flex; flex-direction: column; gap: 14px;">';
+        foreach ($offres as $o) {
+            $id = (int) ($o['id_offre'] ?? 0);
+            echo '
+            <div class="card carte-offre" style="width: 100%;">
+                <div class="card-body">
+                    <h3 class="h5 card-title">' . e((string) ($o['nom_produit'] ?? ''))
+                    . ((int) ($o['quantite_disponible'] ?? 0) <= 0 ? ' <span class="badge bg-secondary">Épuisée</span>' : '')
+                    . '</h3>                    <p class="prix mb-1">' . number_format((float) ($o['prix'] ?? 0), 2, ',', ' ') . ' €</p>
+                    <p class="small mb-3">Retrait : ' . e((string) ($o['heure_debut_retrait'] ?? '')) . ' → ' . e((string) ($o['heure_limite_retrait'] ?? '')) . '<br>
+                        Reste : ' . (int) ($o['quantite_disponible'] ?? 0) . '</p>
+                    <div style="display: flex; gap: 8px;">
+                        <a class="btn btn-outline-success btn-sm"
+                           href="index.php?module=offre&action=modifier&id=' . $id . '">Modifier</a>
+                        <form method="post" action="index.php?module=offre&action=supprimer"
+                              onsubmit="return confirm(\'Supprimer définitivement cette offre ?\');">
+                            <input type="hidden" name="csrf_token" value="' . $csrf . '">
+                            <input type="hidden" name="id_offre" value="' . $id . '">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>';
+        }
+        echo '</div>';
 
         echo $this->fermer_cadre_mobile();
     }

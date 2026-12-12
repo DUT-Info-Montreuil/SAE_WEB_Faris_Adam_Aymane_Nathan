@@ -130,12 +130,22 @@ class Vue_reservation extends Vue_Generique
         echo $this->fermer_cadre_mobile();
     }
 
-    public function retrait_valide(): void
+    public function retrait_valide(array $r = []): void
     {
+        $prenom = (string) ($r['prenom'] ?? '');
+        $produit = (string) ($r['nom_produit'] ?? 'Panier');
+
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<div class="alert alert-success">Retrait validé !</div>';
-        echo '<a href="index.php?module=reservation&action=valider_retrait">Valider un autre retrait</a>';
+        echo '<h1 style="color:#14301f;">Valider un retrait</h1>';
+        echo '<div class="alert alert-success">Retrait validé !'
+            . ($prenom !== '' ? ' ' . e($produit) . ' remis à ' . e($prenom) . '.' : '')
+            . '</div>';
+        echo '
+    <a href="index.php?module=reservation&action=valider_retrait"
+       style="text-align:center; padding:14px; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600; text-decoration:none;">
+        Valider un autre retrait
+    </a>';
 
         echo $this->fermer_cadre_mobile();
     }

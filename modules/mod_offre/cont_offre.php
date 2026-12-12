@@ -41,7 +41,16 @@ class Cont_offre {
         return $this->vue->close_buffer();
     }
 
-   
+    private function estCommercant() {
+        return isset($_SESSION['login'], $_SESSION['id'])
+            && isset($_SESSION['role']) && $_SESSION['role'] === 'commercant';
+    }
+
+    private function csrfValide() {
+        return !empty($_POST['csrf_token']) && !empty($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+    }
+
     public function publier() {
         if (!isset($_SESSION['login'])) {
             http_response_code(401);
@@ -59,9 +68,7 @@ class Cont_offre {
             return;
         }
 
-
-        if (empty($_POST['csrf_token']) || empty($_SESSION['csrf_token'])
-            || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        if (!$this->csrfValide()) {
             http_response_code(403);
             $this->vue->message("Erreur de sécurité, réessayez.");
             $this->vue->form_publier();
@@ -99,8 +106,140 @@ class Cont_offre {
         exit;
     }
 
-   
-    private function valider($v) {
+    // Liste des offres du commerçant connecté
+    public function mes_offres() {
+        if (!$this->estCommercant()) {
+            http_response_code(403);
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $offres = $this->modele->getOffresCommercant($_SESSION['id']);
+        $this->vue->mes_offres($offres);
+    }
+
+    public function modifier() {
+        if (!$this->estCommercant()) {
+            http_response_code(403);
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $methodePost = ($_SERVER['REQUEST_METHOD'] === 'POST');
+        $id = filter_var(
+            $methodePost ? ($_POST['id_offre'] ?? null) : ($_GET['id'] ?? null),
+            FILTER_VALIDATE_INT
+        );
+        if ($id === false || $id === null) {
+            http_response_code(400);
+            $this->vue->message("Identifiant invalide.");
+            return;
+        }
+
+        // L'offre doit appartenir au commerçant connecté
+        $offre = $this->modele->getOffrePourCommercant($id, $_SESSION['id']);
+        if (!$offre) {
+            http_response_code(404);
+            $this->vue->message("Offre introuvable.");
+            return;
+        }
+
+        if (!$methodePost) {
+            $this->vue->form_modifier([
+                'id_offre'    => $offre['id_offre'],
+                'nom_produit' => $offre['nom_produit'],
+                'description' => $offre['description'],
+                'prix'        => $offre['prix'],
+                'quantite'    => $offre['quantite_disponible'],
+                'debut'       => date('Y-m-d\TH:i', (int) strtotime((string) $offre['heure_debut_retrait'])),
+                'fin'         => date('Y-m-d\TH:i', (int) strtotime((string) $offre['heure_limite_retrait']))
+            ]);
+            return;
+        }
+
+        $champ = function ($nom) { return trim(isset($_POST[$nom]) ? (string) $_POST[$nom] : ''); };
+        $v = [
+            'id_offre'    => $id,
+            'nom_produit' => $champ('nom_produit'),
+            'description' => $champ('description'),
+            'prix'        => $champ('prix'),
+            'quantite'    => $champ('quantite'),
+            'debut'       => $champ('debut'),
+            'fin'         => $champ('fin')
+        ];
+
+        if (!$this->csrfValide()) {
+            http_response_code(403);
+            $this->vue->form_modifier($v, "Erreur de sécurité, réessayez.");
+            return;
+        }
+
+        // En modification, une quantité de 0 est autorisée (offre épuisée)
+        $erreur = $this->valider($v, 0);
+        if ($erreur !== null) {
+            http_response_code(422);
+            $this->vue->form_modifier($v, $erreur);
+            return;
+        }
+
+        $this->modele->modifierOffre(
+            $id,
+            $_SESSION['id'],
+            $v['nom_produit'],
+            $v['description'],
+            (float) $v['prix'],
+            (int) $v['quantite'],
+            date('Y-m-d H:i:s', strtotime($v['debut'])),
+            date('Y-m-d H:i:s', strtotime($v['fin']))
+        );
+        header('Location: index.php?module=offre&action=mes_offres');
+        exit;
+    }
+
+    public function supprimer() {
+        if (!$this->estCommercant()) {
+            http_response_code(403);
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        // Suppression uniquement en POST, avec jeton CSRF
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?module=offre&action=mes_offres');
+            exit;
+        }
+        if (!$this->csrfValide()) {
+            http_response_code(403);
+            $this->vue->message("Erreur de sécurité, réessayez.");
+            return;
+        }
+
+        $id = filter_var($_POST['id_offre'] ?? null, FILTER_VALIDATE_INT);
+        if ($id === false || $id === null) {
+            http_response_code(400);
+            $this->vue->message("Identifiant invalide.");
+            return;
+        }
+
+        $offre = $this->modele->getOffrePourCommercant($id, $_SESSION['id']);
+        if (!$offre) {
+            http_response_code(404);
+            $this->vue->message("Offre introuvable.");
+            return;
+        }
+
+        if ($this->modele->offreALesReservationsEnCours($id)) {
+            http_response_code(409);
+            $this->vue->message("Impossible de supprimer cette offre : des paniers réservés n'ont pas encore été retirés.");
+            return;
+        }
+
+        $this->modele->supprimerOffre($id, $_SESSION['id']);
+        header('Location: index.php?module=offre&action=mes_offres');
+        exit;
+    }
+
+    private function valider($v, $quantiteMin = 1) {
         if ($v['nom_produit'] === '' || strlen($v['nom_produit']) > 100) {
             return "Le nom du panier est obligatoire (100 caractères maximum).";
         }
@@ -110,8 +249,8 @@ class Cont_offre {
         if (!is_numeric($v['prix']) || $v['prix'] < 0 || $v['prix'] > 1000) {
             return "Le prix doit être un nombre entre 0 et 1000 €.";
         }
-        if (filter_var($v['quantite'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]) === false) {
-            return "La quantité doit être un entier entre 1 et 999.";
+        if (filter_var($v['quantite'], FILTER_VALIDATE_INT, ['options' => ['min_range' => $quantiteMin, 'max_range' => 999]]) === false) {
+            return "La quantité doit être un entier entre " . $quantiteMin . " et 999.";
         }
         $debut = strtotime($v['debut']);
         $fin = strtotime($v['fin']);
