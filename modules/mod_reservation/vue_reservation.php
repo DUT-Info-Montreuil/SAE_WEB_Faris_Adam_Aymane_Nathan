@@ -19,9 +19,10 @@ class Vue_reservation extends Vue_Generique
     private function ouvrir_cadre_mobile(): string
     {
         return '
-        <div style="width: 100%; padding-top: 16px; padding-bottom: 16px; padding-left: 16px; padding-right: 16px; display: flex; justify-content: center; align-items: center; min-height: 100dvh; background-color: #e6e7e6;">
-            <div style="width: 100%; max-width: 390px; min-height: 84dvh; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background-color: #eef3ec;">
-                <div style="padding-top: 24px; padding-bottom: 18px; padding-left: 22px; padding-right: 22px; display: flex; flex-direction: column; flex-grow: 1;">';
+    <div class="page-mobile">
+        <div class="cadre-mobile">
+            <div class="contenu-mobile"
+                 style="padding:24px 22px 18px">';
     }
 
     private function fermer_cadre_mobile(): string
