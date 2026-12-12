@@ -126,7 +126,40 @@ class Vue_offre extends Vue_generique
                 <p id="fiche-adresse"></p>
             </section>
 
-        </dialog>';
+               ';
+
+                if (isset($_SESSION['login'])
+                    && ($_SESSION['role'] ?? '') === 'habitant') {
+
+                    echo '
+                    <form method="post"
+                          action="index.php?module=panier&action=ajouter">
+        
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="' . e($_SESSION['csrf_token']) . '">
+        
+                        <input type="hidden"
+                               name="id_offre"
+                               id="panier-id-offre">
+        
+                        <button type="submit"
+                                class="btn btn-success w-100 py-3 mt-4 rounded-4 fw-bold">
+                            Ajouter au panier
+                        </button>
+        
+                    </form>';
+
+        } elseif (!isset($_SESSION['login'])) {
+
+            echo '
+            <a href="index.php?module=connexion&action=connexion"
+               class="btn btn-success w-100 py-3 mt-4 rounded-4">
+                Se connecter pour ajouter au panier
+            </a>';
+        }
+
+        echo '</dialog>';
 
         echo $this->fermer_cadre_mobile();
     }

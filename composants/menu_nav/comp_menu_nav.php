@@ -29,7 +29,7 @@ class Comp_menu_nav
         } else {
             $items = [
                 ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action === 'liste')],
-                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Paniers',  'icon' => 'sac',        'active' => ($module === 'offre' && $action !== 'liste')],
+                ['href' => 'index.php?module=panier&action=liste','label' => 'Panier','icon' => 'sac', 'active' => ($module === 'panier')],
                 ['href' => 'index.php?module=reservation&action=confirmation',    'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation')],
                 ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Favoris',  'icon' => 'coeur',      'active' => false],
                 ['href' => 'index.php?module=profil&action=voir',                 'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],

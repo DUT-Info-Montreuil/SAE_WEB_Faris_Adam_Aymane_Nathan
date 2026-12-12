@@ -66,6 +66,8 @@ $(function () {
 
         $('#fiche-categorie').text(offre.categorie || '');
 
+        $('#panier-id-offre').val(offre.id_offre);
+
         fiche.showModal();
     }
 
