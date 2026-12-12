@@ -5,16 +5,22 @@ require_once __DIR__ . '/../../composants/menu_nav/comp_menu_nav.php';
 
 class Vue_panier extends Vue_generique {
     private function debut() {
-        echo '<div class="mx-auto my-3 rounded-4 overflow-hidden"
-                   style="max-width:390px;width:100%;background:#eef3ec">
-                <div class="p-3">
-                    <h2 class="fw-bold mb-4">Mon panier</h2>';
+        echo '<div class="page-mobile">
+        <div class="cadre-mobile">
+            <div class="contenu-mobile p-3">
+                <h2 class="fw-bold mb-4">Mon panier</h2>';
     }
-
     private function fin() {
         $menu = new Comp_menu_nav();
-        echo '<a class="btn btn-outline-gachi w-100 my-3" href="index.php?module=offre&amp;action=liste">
-                Continuer mes achats</a></div>' . $menu->affiche() . '</div>';
+
+        echo '<a class="btn btn-outline-gachi w-100 my-3"
+             href="index.php?module=offre&amp;action=liste">
+             Continuer mes achats
+          </a>
+          </div>'
+            . $menu->affiche() .
+            '</div>
+          </div>';
     }
 
     public function erreur($texte) {
@@ -29,10 +35,15 @@ class Vue_panier extends Vue_generique {
     public function liste($lignes, $total, $message) {
         $this->debut();
         if ($message !== '') {
-            echo '<p class="alert alert-warning">' . e($message) . '</p>';
+            echo '<p class="alert alert-info">' . e($message) . '</p>';
         }
         if (!$lignes) {
-            echo '<p>Ton panier est vide.</p>';
+            echo '<p class="my-auto text-center fw-bold text-gachi">
+            Votre panier est vide
+          </p>';
+
+            $this->fin();
+            return;
         }
 
         foreach ($lignes as $o) {
@@ -67,9 +78,40 @@ class Vue_panier extends Vue_generique {
                 </form>
             </article>';
         }
-        echo '<div class="d-flex justify-content-between fs-5 fw-bold px-2">
+        echo '<div class="mt-auto d-flex justify-content-between fs-5 fw-bold px-2">
                 <span>Total</span><span class="text-gachi">' . number_format($total / 100, 2, ',', ' ') . ' €</span>
               </div>';
+        if ($lignes) {
+            echo '<form method="post" action="index.php?module=panier&amp;action=acheter">
+                <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
+                <button class="btn btn-gachi w-100 mt-3">Acheter</button>
+            </form>';
+        }
+        $this->fin();
+    }
+
+    public function paiement($contenu, $reference) {
+        $this->debut();
+        $total = number_format($contenu['total'] / 100, 2, ',', ' ');
+        echo '<h3 class="h5 fw-bold">Paiement effectuer</h3>
+            <p class="small">Vérifie tes articles avant de confirmer.</p>';
+        foreach ($contenu['lignes'] as $o) {
+            echo '<article class="bg-white rounded-4 p-3 mb-2">
+                <strong>' . e($o['nom_produit']) . '</strong>
+                <div>' . e($o['nom_commerce']) . '</div>
+                <div class="small">Retrait du ' . date('d/m/Y à H:i', strtotime($o['heure_debut_retrait'])) .
+                ' au ' . date('d/m/Y à H:i', strtotime($o['heure_limite_retrait'])) . '</div>
+                <div class="text-gachi fw-bold">' . (int) $o['quantite'] . ' × ' .
+                number_format($o['prix'], 2, ',', ' ') . ' € = ' .
+                number_format($o['sous_total'] / 100, 2, ',', ' ') . ' €</div></article>';
+        }
+        echo '<form method="post" action="index.php?module=panier&amp;action=payer">
+            <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
+            <input type="hidden" name="reference" value="' . e($reference) . '">
+            <button class="btn btn-gachi w-100 mt-3">Payer ' . $total . ' €</button>
+            <button class="btn btn-outline-gachi w-100 mt-2"
+                formaction="index.php?module=panier&amp;action=annuler">Annuler</button>
+        </form>';
         $this->fin();
     }
 }

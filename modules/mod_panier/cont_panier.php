@@ -58,6 +58,11 @@ class Cont_panier {
             $this->erreur('Formulaire expiré. Rechargez la page.');
             return;
         }
+        $id = $_SESSION['id'];
+        if (in_array($action, ['acheter', 'payer', 'annuler'], true)) {
+            $this->paiement($action, $id);
+            return;
+        }
         $offre = filter_input(INPUT_POST, 'id_offre', FILTER_VALIDATE_INT);
         if (!$offre || $offre < 1) {
             http_response_code(400);
@@ -65,7 +70,7 @@ class Cont_panier {
             return;
         }
 
-        $id = $_SESSION['id'];
+        unset($_SESSION['paiement'][$id]);
         $quantite = $_SESSION['panier'][$id][$offre] ?? 0;
         if ($action === 'ajouter') {
             $stock = $this->modele->stock($offre);
@@ -81,6 +86,41 @@ class Cont_panier {
         }
 
         // Recharger la page après cette redirection ne répète pas l'ajout.
+        header('Location: index.php?module=panier&action=liste', true, 303);
+        exit;
+    }
+
+    private function paiement($action, $id) {
+        $panier = $_SESSION['panier'][$id] ?? [];
+        $recap = $_SESSION['paiement'][$id] ?? null;
+        if ($action === 'acheter') {
+            $contenu = $this->modele->lire($panier);
+            if ($panier && !$contenu['actualise']) {
+                $reference = bin2hex(random_bytes(16));
+                $_SESSION['paiement'][$id] = [
+                    'reference' => $reference,
+                    'panier' => $panier,
+                    'lignes' => $contenu['lignes']
+                ];
+                $this->vue->paiement($contenu, $reference);
+                return;
+            }
+            $message = 'Vérifie ton panier avant de payer.';
+        } elseif (!$recap || $recap['reference'] !== ($_POST['reference'] ?? '')) {
+            $message = 'Ce paiement a déjà été traité ou a expiré.';
+        } else {
+            // Le même formulaire ne peut pas servir deux fois.
+            unset($_SESSION['paiement'][$id]);
+            if ($action === 'annuler') {
+                $message = 'Paiement annulé. Ton panier est conservé.';
+            } elseif ($this->modele->payer($id, $panier, $recap)) {
+                unset($_SESSION['panier'][$id]);
+                $message = 'Paiement effectuer';
+            } else {
+                $message = 'Paiement non effectué. Vérifie ton panier et les stocks.';
+            }
+        }
+        $_SESSION['message_panier'][$id] = $message;
         header('Location: index.php?module=panier&action=liste', true, 303);
         exit;
     }

@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS ligne_achat;
 DROP TABLE IF EXISTS signalement;
 DROP TABLE IF EXISTS annoncer;
 DROP TABLE IF EXISTS notification;
@@ -97,4 +98,15 @@ CREATE TABLE signalement (
     id_habitant      INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
     id_offre         INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE,
     id_admin         INTEGER REFERENCES administrateur(id_admin) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS ligne_achat (
+    reference TEXT NOT NULL,
+    id_habitant INTEGER NOT NULL REFERENCES habitant(id_habitant),
+    id_offre INTEGER NOT NULL,
+    id_commercant INTEGER NOT NULL,
+    nom_produit TEXT NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_centimes INTEGER NOT NULL CHECK (prix_centimes >= 0),
+    date_achat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (reference, id_offre)
 );

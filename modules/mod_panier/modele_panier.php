@@ -2,7 +2,7 @@
 if (!defined('APP_SECURE')) die('Accès interdit.');
 require_once __DIR__ . '/../mod_offre/modele_offre.php';
 
-class Modele_panier {
+class Modele_panier extends connexion {
     private $modeleOffre;
 
     public function __construct() {
@@ -49,5 +49,47 @@ class Modele_panier {
             }
         }
         return 0;
+    }
+
+    // Un seul achat pour tout le panier, avec une ligne par offre.
+    public function payer($id, $panier, $recap) {
+        if (!$panier || $panier !== $recap['panier']) {
+            return false;
+        }
+        try {
+            self::$bdd->beginTransaction();
+            $contenu = $this->lire($panier);
+            if ($contenu['actualise'] || $contenu['lignes'] !== $recap['lignes']) {
+                self::$bdd->rollBack();
+                return false;
+            }
+            $stock = self::$bdd->prepare('UPDATE offre
+                SET quantite_disponible = quantite_disponible - :q
+                WHERE id_offre = :offre AND quantite_disponible >= :q');
+            $achat = self::$bdd->prepare('INSERT INTO ligne_achat
+                (reference, id_habitant, id_offre, id_commercant, nom_produit, quantite, prix_centimes)
+                SELECT :ref, :habitant, id_offre, id_commercant, nom_produit, :q, :prix
+                FROM offre WHERE id_offre = :offre');
+            foreach ($contenu['lignes'] as $offre => $ligne) {
+                $params = ['offre' => $offre, 'q' => $ligne['quantite']];
+                $stock->execute($params);
+                if ($stock->rowCount() !== 1) {
+                    self::$bdd->rollBack();
+                    return false;
+                }
+                $params['ref'] = $recap['reference'];
+                $params['habitant'] = $id;
+                $params['prix'] = (int) round($ligne['prix'] * 100);
+                $achat->execute($params);
+            }
+            self::$bdd->commit();
+            return true;
+        } catch (PDOException $e) {
+            if (self::$bdd->inTransaction()) {
+                self::$bdd->rollBack();
+            }
+            error_log($e->getMessage());
+            return false;
+        }
     }
 }
