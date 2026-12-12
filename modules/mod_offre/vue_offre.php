@@ -42,7 +42,7 @@ class Vue_offre extends Vue_generique
     {
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<h2 class="h3 mb-4">Paniers disponibles</h2>';
+        echo '<h2 class="h3 fw-bold mb-4">Offres disponibles</h2>';
         echo '
             <form id="form-recherche-offres" method="get" action="index.php" class="mb-4">
                 <input type="hidden" name="module" value="offre">
@@ -77,31 +77,89 @@ class Vue_offre extends Vue_generique
 </form>';
 
         echo '<p id="etat-recherche-offres" class="text-muted" role="status"></p>';
-        echo '<div id="resultats-offres">';
 
-        if (empty($offres)) {
-            echo '<p class="text-muted">Aucun panier disponible pour le moment.</p>';
-            echo '</div>';
-            echo $this->fermer_cadre_mobile();
-            return;
-        }
+        $donnees = json_encode($offres, JSON_INVALID_UTF8_SUBSTITUTE);
 
-        echo '<div style="display: flex; flex-direction: column; gap: 14px;">';
+        echo '<div id="resultats-offres"
+                   data-offres="' . e($donnees) . '">';
+
         foreach ($offres as $o) {
-            echo '
-            <div class="card carte-offre" style="width: 100%;">
-                <div class="card-body">
-                    <h3 class="h5 card-title">' . e((string) ($o['nom_produit'] ?? '')) . '</h3>
-                    <p class="text-muted mb-1">' . e((string) ($o['nom_commerce'] ?? '')) . '</p>
-                    <p class="prix mb-1">' . number_format((float) ($o['prix'] ?? 0), 2, ',', ' ') . ' €</p>
-                    <p class="small mb-3">Retrait : ' . e((string) ($o['heure_debut_retrait'] ?? '')) . ' → ' . e((string) ($o['heure_limite_retrait'] ?? '')) . '<br>
-                        Reste : ' . (int) ($o['quantite_disponible'] ?? 0) . '</p>
-                    <a class="btn btn-success btn-sm"
-                       href="index.php?module=offre&action=detail&id=' . (int) ($o['id_offre'] ?? 0) . '">Voir</a>
-                </div>
-            </div>';
+            echo '<p>
+                <a href="index.php?module=offre&action=detail&id='
+                . (int) $o['id_offre'] . '">'
+                . e($o['nom_produit']) .
+                '</a>
+            </p>';
         }
-        echo '</div></div>';
+
+        echo '</div>';
+
+        echo '
+        <dialog id="fiche-offre" aria-labelledby="fiche-nom">
+
+            <button type="button" id="fermer-fiche"
+                    aria-label="Fermer la fiche">
+                ×
+            </button>
+
+            <p id="fiche-categorie"></p>
+
+            <h2 id="fiche-nom"></h2>
+
+            <span class="tarif-offre" id="fiche-prix"></span>
+
+            <span id="fiche-stock"></span>
+
+            <section>
+                <h3>Description</h3>
+
+                <p id="fiche-description"></p>
+
+                <h3>Retrait</h3>
+
+                <p id="fiche-retrait"></p>
+            </section>
+
+            <section>
+                <h3 id="fiche-commerce"></h3>
+
+                <p id="fiche-adresse"></p>
+            </section>
+
+               ';
+
+                if (isset($_SESSION['login'])
+                    && ($_SESSION['role'] ?? '') === 'habitant') {
+
+                    echo '
+                    <form method="post"
+                          action="index.php?module=panier&action=ajouter">
+        
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="' . e($_SESSION['csrf_token']) . '">
+        
+                        <input type="hidden"
+                               name="id_offre"
+                               id="panier-id-offre">
+        
+                        <button type="submit"
+                                class="btn btn-success w-100 py-3 mt-4 rounded-4 fw-bold">
+                            Ajouter au panier
+                        </button>
+        
+                    </form>';
+
+        } elseif (!isset($_SESSION['login'])) {
+
+            echo '
+            <a href="index.php?module=connexion&action=connexion"
+               class="btn btn-success w-100 py-3 mt-4 rounded-4">
+                Se connecter pour ajouter au panier
+            </a>';
+        }
+
+        echo '</dialog>';
 
         echo $this->fermer_cadre_mobile();
     }
@@ -113,26 +171,99 @@ class Vue_offre extends Vue_generique
     {
         echo $this->ouvrir_cadre_mobile();
 
-        echo '
-        <a href="index.php?module=offre&action=liste" class="small">← Retour aux offres</a>
-        <h2 class="h3 mt-2">' . e((string) ($o['nom_produit'] ?? '')) . '</h2>
-        <p class="text-muted">' . e((string) ($o['nom_commerce'] ?? '')) . ' – ' . e((string) ($o['adresse'] ?? '')) . '</p>
-        <p>' . nl2br(e((string) ($o['description'] ?? ''))) . '</p>
-        <p class="prix fs-4">' . number_format((float) ($o['prix'] ?? 0), 2, ',', ' ') . ' €</p>
-        <p>Retrait : ' . e((string) ($o['heure_debut_retrait'] ?? '')) . ' → ' . e((string) ($o['heure_limite_retrait'] ?? '')) . '<br>
-           Quantité restante : ' . (int) ($o['quantite_disponible'] ?? 0) . '</p>';
+        $prix = number_format((float) $o['prix'], 2, ',', ' ');
+        $quantite = (int) $o['quantite_disponible'];
 
-        if ((int) ($o['quantite_disponible'] ?? 0) <= 0) {
-            echo '<p class="text-danger">Plus de panier disponible.</p>';
+        $debut = strtotime($o['heure_debut_retrait']);
+        $fin = strtotime($o['heure_limite_retrait']);
+
+        $date = date('d/m/Y', $debut);
+        $heureDebut = date('H:i', $debut);
+        $heureFin = date('H:i', $fin);
+
+        if (date('Y-m-d', $debut) !== date('Y-m-d', $fin)) {
+            $heureFin = date('d/m/Y H:i', $fin);
+        }
+
+        echo '
+        <a href="index.php?module=offre&action=liste"
+        class="text-success text-decoration-none mb-3">
+        ← Retour aux offres
+        </a>
+
+            <h2 class="fw-bold mb-4">Détail de l’offre</h2>
+
+            <h3 class="fw-bold">
+        ' . e($o['nom_produit']) . '
+            </h3>
+
+        <div class="d-flex gap-2 mb-4">
+            <span class="badge rounded-pill bg-success fs-6 px-3 py-2">
+                ' . $prix . ' €
+            </span>
+
+            <span class="badge rounded-pill stock-offre fs-6 px-3 py-2">
+                ' . $quantite . ' en stock
+            </span>
+        </div>
+
+        <div class="bloc-detail">
+            <h4 class="h5 fw-bold">Description</h4>
+
+            <p class="text-muted">
+                ' . nl2br(e($o['description'] ?? '')) . '
+            </p>
+
+            <h4 class="h5 fw-bold">Retrait</h4>
+
+            <p class="text-muted mb-0">
+                Le ' . $date . '<br>
+                De ' . $heureDebut . ' à ' . $heureFin . '
+            </p>
+        </div>
+    
+        <div class="bloc-detail">
+            <h4 class="h5 fw-bold">
+                ' . e($o['nom_commerce']) . '
+            </h4>';
+
+        if (!empty($o['categorie'])) {
+            echo '<p class="text-success mb-1">'
+                . e($o['categorie']) . '</p>';
+        }
+
+        echo '
+            <p class="text-muted mb-0">
+                ' . e($o['adresse']) . '
+            </p>
+        </div>';
+
+        if ($quantite <= 0) {
+            echo '<p class="text-danger">Offre épuisée.</p>';
+
         } elseif (!isset($_SESSION['login'])) {
-            echo '<p><a href="index.php?module=connexion&action=connexion">Connectez-vous</a> pour réserver ce panier.</p>';
+            echo '
+                <a href="index.php?module=connexion&action=connexion"
+                    class="btn btn-success w-100 py-3 rounded-4">
+                    Se connecter
+                </a>';
+
         } elseif (($_SESSION['role'] ?? '') === 'habitant') {
             echo '
-            <form method="post" action="index.php?module=reservation&action=reserver">
-                <input type="hidden" name="csrf_token" value="' . e((string) ($_SESSION['csrf_token'] ?? '')) . '">
-                <input type="hidden" name="id_offre" value="' . (int) ($o['id_offre'] ?? 0) . '">
-                <button type="submit" class="btn btn-success">Réserver ce panier</button>
-            </form>';
+        <form method="post"
+              action="index.php?module=reservation&action=reserver">
+
+            <input type="hidden" name="csrf_token"
+                   value="' . e($_SESSION['csrf_token'] ?? '') . '">
+
+            <input type="hidden" name="id_offre"
+                   value="' . (int) $o['id_offre'] . '">
+
+            <button type="submit"
+                    class="btn btn-success w-100 py-3 rounded-4 fw-bold">
+                Réserver ce panier
+            </button>
+        </form>';
         }
 
         echo $this->fermer_cadre_mobile();

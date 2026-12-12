@@ -39,3 +39,171 @@ nav a:hover { text-decoration: underline; }
     border-color: #4d7743;
     color: #4d7743;
 }
+
+.bloc-detail {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    overflow-wrap: anywhere;
+}
+
+.stock-offre {
+    background-color: #ffecd2;
+    color: #914d00;
+}
+
+/* Cartes des offres sur l'accueil */
+
+.offre-accueil {
+    background-color: white;
+    padding: 18px;
+    margin-bottom: 14px;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(22, 58, 33, 0.06);
+    overflow-wrap: anywhere;
+}
+
+.offre-accueil h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #183527;
+}
+
+.commerce-offre {
+    color: #53665b;
+    margin-bottom: 12px;
+}
+
+.horaire-offre {
+    font-size: 0.9rem;
+    color: #43584a;
+}
+
+.tarif-offre {
+    display: inline-block;
+    border-radius: 24px;
+    padding: 5px 12px;
+    background-color: #e2f2e7;
+    color: #185936;
+    font-weight: 700;
+}
+
+.offre-accueil .tarif-offre {
+    float: right;
+    margin-left: 8px;
+}
+
+.offre-accueil button {
+    width: 100%;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+/* Fenêtre de détail */
+
+#fiche-offre {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    margin: 0 auto;
+    width: 100%;
+    max-width: 390px;
+    max-height: 85dvh;
+
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+
+    background-color: #eef3ec;
+    border: none;
+    border-radius: 24px 24px 0 0;
+    padding: 22px;
+}
+
+/* Fond sombre derrière la fenêtre */
+
+#fiche-offre::backdrop {
+    background-color: rgba(15, 32, 23, 0.48);
+}
+
+/* Bouton pour fermer */
+
+#fermer-fiche {
+    float: right;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background-color: white;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    cursor: pointer;
+}
+
+#fiche-categorie {
+    color: #346947;
+    margin-bottom: 5px;
+}
+
+#fiche-nom {
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+#fiche-stock {
+    display: inline-block;
+    background-color: #ffecd2;
+    color: #884900;
+    border-radius: 24px;
+    padding: 5px 12px;
+    font-weight: bold;
+}
+
+/* Description et informations du commerce */
+
+#fiche-offre section {
+    background-color: white;
+    padding: 18px;
+    margin-top: 16px;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(22, 58, 33, 0.06);
+}
+
+#fiche-offre h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #183527;
+}
+
+#fiche-offre section p:last-child {
+    margin-bottom: 0;
+}
+
+#fiche-description {
+    white-space: pre-line;
+}
+
+#fiche-adresse {
+    color: #53665b;
+}
+
+/* Animation d'ouverture */
+
+@keyframes montee-fiche {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #fiche-offre[open] {
+        animation: montee-fiche 0.25s ease-out;
+    }
+}
