@@ -16,8 +16,13 @@ class Cont_offre {
         $motCle = filter_input(INPUT_GET, 'recherche');
         $motCle = is_string($motCle) ? trim($motCle) : '';
 
-        $offres = $this->modele->getOffresDisponibles($motCle);
-        $this->vue->liste($offres, $motCle);
+        $categorie = filter_input(INPUT_GET, 'categorie');
+        $categorie = is_string($categorie) ? trim($categorie) : '';
+
+        $offres = $this->modele->getOffresDisponibles($motCle, $categorie);
+        $categories = $this->modele->getCategoriesDisponibles();
+
+        $this->vue->liste($offres, $motCle, $categories, $categorie);
     }
 
     public function detail() {

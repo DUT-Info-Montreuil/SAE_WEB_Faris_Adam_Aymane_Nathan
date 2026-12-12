@@ -38,26 +38,50 @@ class Vue_offre extends Vue_generique
     /**
      * @param array<int, array<string, mixed>> $offres
      */
-    public function liste(array $offres, string $motCle = ''): void
+    public function liste(array $offres, string $motCle = '', array $categories = [], string $categorie = ''): void
     {
         echo $this->ouvrir_cadre_mobile();
 
         echo '<h2 class="h3 mb-4">Paniers disponibles</h2>';
         echo '
-        <form method="get" action="index.php" class="mb-4">
-            <input type="hidden" name="module" value="offre">
-            <input type="hidden" name="action" value="liste">
+            <form id="form-recherche-offres" method="get" action="index.php" class="mb-4">
+                <input type="hidden" name="module" value="offre">
+                <input type="hidden" name="action" value="liste">
 
-            <label for="recherche" class="form-label">Rechercher une offre</label>
-            <div class="input-group">
-                <input type="search" id="recherche" name="recherche"
-                    class="form-control" value="' . e($motCle) . '">
-            <button type="submit" class="btn btn-success">Rechercher</button>
-            </div>
-        </form>';
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-8">
+                    <label for="recherche" class="form-label">Rechercher une offre</label>
+                    <div class="input-group">
+                       <input type="search" id="recherche" name="recherche"
+                       class="form-control" value="' . e($motCle) . '">
+                       <button type="submit" class="btn btn-success">Rechercher</button>
+                    </div>
+                </div>
+
+        <div class="col-12 col-md-4">
+            <label for="categorie" class="form-label">Catégorie</label>
+            <select id="categorie" name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>';
+
+        foreach ($categories as $nomCategorie) {
+            $selection = $nomCategorie === $categorie ? ' selected' : '';
+
+            echo '<option value="' . e($nomCategorie) . '"' . $selection . '>'
+                . e($nomCategorie) . '</option>';
+        }
+
+        echo '
+            </select>
+        </div>
+    </div>
+</form>';
+
+        echo '<p id="etat-recherche-offres" class="text-muted" role="status"></p>';
+        echo '<div id="resultats-offres">';
 
         if (empty($offres)) {
             echo '<p class="text-muted">Aucun panier disponible pour le moment.</p>';
+            echo '</div>';
             echo $this->fermer_cadre_mobile();
             return;
         }
@@ -77,7 +101,7 @@ class Vue_offre extends Vue_generique
                 </div>
             </div>';
         }
-        echo '</div>';
+        echo '</div></div>';
 
         echo $this->fermer_cadre_mobile();
     }
