@@ -1,13 +1,47 @@
 <?php
-if (!defined('APP_SECURE')) die('Accès interdit.');
-require_once('./vue_generique.php');
 
-class Vue_offre extends Vue_generique {
-    public function __construct() {
+declare(strict_types=1);
+
+if (!defined('APP_SECURE')) {
+    die('Accès interdit.');
+}
+
+require_once __DIR__ . '/../../vue_generique.php';
+require_once __DIR__ . '/../../composants/menu_nav/comp_menu_nav.php';
+
+class Vue_offre extends Vue_generique
+{
+    public function __construct()
+    {
         parent::__construct();
     }
 
-    public function liste($offres, $motCle = '') {
+    private function ouvrir_cadre_mobile(): string
+    {
+        return '
+        <div style="width: 100%; padding-top: 16px; padding-bottom: 16px; padding-left: 16px; padding-right: 16px; display: flex; justify-content: center; align-items: center; min-height: 100dvh; background-color: #e6e7e6;">
+            <div style="width: 100%; max-width: 390px; min-height: 84dvh; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background-color: #eef3ec;">
+                <div style="padding-top: 24px; padding-bottom: 18px; padding-left: 22px; padding-right: 22px; display: flex; flex-direction: column; flex-grow: 1;">';
+    }
+
+    private function fermer_cadre_mobile(): string
+    {
+        $menu = new Comp_menu_nav();
+
+        return '
+                </div>
+                ' . $menu->affiche() . '
+            </div>
+        </div>';
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $offres
+     */
+    public function liste(array $offres, string $motCle = ''): void
+    {
+        echo $this->ouvrir_cadre_mobile();
+
         echo '<h2 class="h3 mb-4">Paniers disponibles</h2>';
         echo '
         <form method="get" action="index.php" class="mb-4">
@@ -24,63 +58,83 @@ class Vue_offre extends Vue_generique {
 
         if (empty($offres)) {
             echo '<p class="text-muted">Aucun panier disponible pour le moment.</p>';
+            echo $this->fermer_cadre_mobile();
             return;
         }
-        echo '<div class="row g-3">';
+
+        echo '<div style="display: flex; flex-direction: column; gap: 14px;">';
         foreach ($offres as $o) {
             echo '
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card carte-offre h-100">
-                    <div class="card-body">
-                        <h3 class="h5 card-title">' . e($o['nom_produit']) . '</h3>
-                        <p class="text-muted mb-1">' . e($o['nom_commerce']) . '</p>
-                        <p class="prix mb-1">' . number_format($o['prix'], 2, ',', ' ') . ' €</p>
-                        <p class="small mb-3">Retrait : ' . e($o['heure_debut_retrait']) . ' → ' . e($o['heure_limite_retrait']) . '<br>
-                            Reste : ' . (int) $o['quantite_disponible'] . '</p>
-                        <a class="btn btn-success btn-sm"
-                           href="index.php?module=offre&action=detail&id=' . (int) $o['id_offre'] . '">Voir</a>
-                    </div>
+            <div class="card carte-offre" style="width: 100%;">
+                <div class="card-body">
+                    <h3 class="h5 card-title">' . e((string) ($o['nom_produit'] ?? '')) . '</h3>
+                    <p class="text-muted mb-1">' . e((string) ($o['nom_commerce'] ?? '')) . '</p>
+                    <p class="prix mb-1">' . number_format((float) ($o['prix'] ?? 0), 2, ',', ' ') . ' €</p>
+                    <p class="small mb-3">Retrait : ' . e((string) ($o['heure_debut_retrait'] ?? '')) . ' → ' . e((string) ($o['heure_limite_retrait'] ?? '')) . '<br>
+                        Reste : ' . (int) ($o['quantite_disponible'] ?? 0) . '</p>
+                    <a class="btn btn-success btn-sm"
+                       href="index.php?module=offre&action=detail&id=' . (int) ($o['id_offre'] ?? 0) . '">Voir</a>
                 </div>
             </div>';
         }
         echo '</div>';
+
+        echo $this->fermer_cadre_mobile();
     }
 
-    public function detail($o) {
-        echo '
-        <a href="index.php?module=offre&action=liste" class="small">&larr; Retour aux offres</a>
-        <h2 class="h3 mt-2">' . e($o['nom_produit']) . '</h2>
-        <p class="text-muted">' . e($o['nom_commerce']) . ' – ' . e($o['adresse']) . '</p>
-        <p>' . nl2br(e($o['description'])) . '</p>
-        <p class="prix fs-4">' . number_format($o['prix'], 2, ',', ' ') . ' €</p>
-        <p>Retrait : ' . e($o['heure_debut_retrait']) . ' → ' . e($o['heure_limite_retrait']) . '<br>
-           Quantité restante : ' . (int) $o['quantite_disponible'] . '</p>';
+    /**
+     * @param array<string, mixed> $o
+     */
+    public function detail(array $o): void
+    {
+        echo $this->ouvrir_cadre_mobile();
 
-        if ((int) $o['quantite_disponible'] <= 0) {
+        echo '
+        <a href="index.php?module=offre&action=liste" class="small">← Retour aux offres</a>
+        <h2 class="h3 mt-2">' . e((string) ($o['nom_produit'] ?? '')) . '</h2>
+        <p class="text-muted">' . e((string) ($o['nom_commerce'] ?? '')) . ' – ' . e((string) ($o['adresse'] ?? '')) . '</p>
+        <p>' . nl2br(e((string) ($o['description'] ?? ''))) . '</p>
+        <p class="prix fs-4">' . number_format((float) ($o['prix'] ?? 0), 2, ',', ' ') . ' €</p>
+        <p>Retrait : ' . e((string) ($o['heure_debut_retrait'] ?? '')) . ' → ' . e((string) ($o['heure_limite_retrait'] ?? '')) . '<br>
+           Quantité restante : ' . (int) ($o['quantite_disponible'] ?? 0) . '</p>';
+
+        if ((int) ($o['quantite_disponible'] ?? 0) <= 0) {
             echo '<p class="text-danger">Plus de panier disponible.</p>';
         } elseif (!isset($_SESSION['login'])) {
             echo '<p><a href="index.php?module=connexion&action=connexion">Connectez-vous</a> pour réserver ce panier.</p>';
-        } elseif ($_SESSION['role'] === 'habitant') {
+        } elseif (($_SESSION['role'] ?? '') === 'habitant') {
             echo '
             <form method="post" action="index.php?module=reservation&action=reserver">
-                <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
-                <input type="hidden" name="id_offre" value="' . (int) $o['id_offre'] . '">
+                <input type="hidden" name="csrf_token" value="' . e((string) ($_SESSION['csrf_token'] ?? '')) . '">
+                <input type="hidden" name="id_offre" value="' . (int) ($o['id_offre'] ?? 0) . '">
                 <button type="submit" class="btn btn-success">Réserver ce panier</button>
             </form>';
         }
+
+        echo $this->fermer_cadre_mobile();
     }
 
-    public function message($texte) {
+    public function message(string $texte): void
+    {
+        echo $this->ouvrir_cadre_mobile();
         echo '<div class="alert alert-danger">' . e($texte) . '</div>';
+        echo $this->fermer_cadre_mobile();
     }
 
-    public function form_publier($v = []) {
-        $val = function ($cle) use ($v) { return isset($v[$cle]) ? e($v[$cle]) : ''; };
+    /**
+     * @param array<string, mixed> $v
+     */
+    public function form_publier(array $v = []): void
+    {
+        $val = static fn(string $cle): string => e((string) ($v[$cle] ?? ''));
+
+        echo $this->ouvrir_cadre_mobile();
+
         echo '
-        <div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+        <div class="row justify-content-center"><div class="col-12">
         <h2 class="h3 mb-3">Publier une offre</h2>
         <form method="post" action="index.php?module=offre&action=publier">
-            <input type="hidden" name="csrf_token" value="' . e($_SESSION['csrf_token']) . '">
+            <input type="hidden" name="csrf_token" value="' . e((string) ($_SESSION['csrf_token'] ?? '')) . '">
             <div class="mb-3">
                 <label class="form-label" for="nom_produit">Nom du panier</label>
                 <input class="form-control" type="text" id="nom_produit" name="nom_produit" maxlength="100"
@@ -103,12 +157,12 @@ class Vue_offre extends Vue_generique {
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-6 mb-3">
+                <div class="col-12 mb-3">
                     <label class="form-label" for="debut">Début du retrait</label>
                     <input class="form-control" type="datetime-local" id="debut" name="debut"
                            value="' . $val('debut') . '" required>
                 </div>
-                <div class="col-md-6 mb-3">
+                <div class="col-12 mb-3">
                     <label class="form-label" for="fin">Fin du retrait</label>
                     <input class="form-control" type="datetime-local" id="fin" name="fin"
                            value="' . $val('fin') . '" required>
@@ -118,12 +172,14 @@ class Vue_offre extends Vue_generique {
             <a class="btn btn-link" href="index.php?module=offre&action=liste">Annuler</a>
         </form>
         </div></div>';
+
+        echo $this->fermer_cadre_mobile();
     }
 
-    // Message de succès / information
-    public function succes($texte) {
+    public function succes(string $texte): void
+    {
+        echo $this->ouvrir_cadre_mobile();
         echo '<div class="alert alert-success">' . e($texte) . '</div>';
+        echo $this->fermer_cadre_mobile();
     }
 }
-
-?>
