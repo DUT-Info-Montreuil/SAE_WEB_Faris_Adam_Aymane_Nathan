@@ -13,7 +13,7 @@ class Mod_panier {
         $action = $_GET['action'] ?? 'liste';
         if ($action === 'liste') {
             $this->controleur->liste();
-        } elseif (in_array($action, ['ajouter', 'diminuer', 'retirer'], true)) {
+        } elseif (in_array($action, ['ajouter', 'diminuer', 'retirer', 'acheter', 'payer', 'annuler'], true)) {
             $this->controleur->modifier($action);
         } else {
             http_response_code(404);
