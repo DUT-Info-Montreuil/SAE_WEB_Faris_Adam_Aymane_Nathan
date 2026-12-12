@@ -46,6 +46,10 @@ class Vue_reservation extends Vue_Generique
         <div class="alert alert-success">Votre panier est réservé !</div>
         <p>' . e((string) ($r['nom_produit'] ?? '')) . ' – ' . e((string) ($r['nom_commerce'] ?? '')) . ', ' . e((string) ($r['adresse'] ?? '')) . '<br>
            Pensez à passer le récupérer entre ' . e((string) ($r['heure_debut_retrait'] ?? '')) . ' et ' . e((string) ($r['heure_limite_retrait'] ?? '')) . '.</p>
+        <div style="background:#fff; border-radius:14px; padding:14px; text-align:center; margin-bottom:12px;">
+            <small>Votre code de retrait</small><br>
+            <strong style="font-size:1.6rem; letter-spacing:2px; color:#2e7d4f;">' . e((string) ($r['code_retrait'] ?? '')) . '</strong>
+        </div>
         <a href="index.php?module=offre&action=liste">Retour aux offres</a>';
 
         echo $this->fermer_cadre_mobile();
@@ -57,6 +61,81 @@ class Vue_reservation extends Vue_Generique
 
         echo '<div class="alert alert-danger">' . e($texte) . '</div>';
         echo '<a href="index.php?module=offre&action=liste">Retour aux offres</a>';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
+    public function formulaire_retrait(string $erreur = ''): void
+    {
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<h1 style="color:#14301f;">Valider un retrait</h1>';
+        if ($erreur !== '') {
+            echo '<div class="alert alert-danger">' . e($erreur) . '</div>';
+        }
+        echo '
+        <form method="post" action="index.php?module=reservation&action=valider_retrait">
+            <input type="text" name="code" placeholder="Code du client (ex. A7K-29)"
+                   required maxlength="10" autocomplete="off"
+                   style="width:100%; padding:14px; border-radius:10px; border:1px solid #cfd8cf;">
+            <button type="submit"
+                    style="width:100%; margin-top:12px; padding:14px; border:0; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600;">
+                Rechercher
+            </button>
+        </form>';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    public function carte_retrait(array $r): void
+    {
+        $prenom = (string) ($r['prenom'] ?? '');
+        $heure  = date('H\hi', (int) strtotime((string) ($r['heure_limite_retrait'] ?? '00:00')));
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<h1 style="color:#14301f;">Valider un retrait</h1>
+
+        <div style="display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; padding:14px; margin-bottom:12px;">
+            <div style="width:44px; height:44px; border-radius:50%; background:#dcebdf; color:#2e7d4f; display:flex; align-items:center; justify-content:center; font-weight:700;">'
+                . e(mb_strtoupper(mb_substr($prenom, 0, 1))) . '</div>
+            <div style="flex-grow:1;">
+                <strong>Client : ' . e($prenom) . '</strong><br>
+                <small>' . e((string) ($r['nom_produit'] ?? 'Panier')) . ' · quantité ' . (int) $r['quantite'] . '</small>
+            </div>
+            <span style="background:#fde5cc; color:#8a4b0f; padding:6px 12px; border-radius:20px; font-weight:600;">' . e($heure) . '</span>
+        </div>
+
+        <div style="background:#fde5cc; color:#8a4b0f; padding:12px; border-radius:10px;">
+            ● Vérifiez le code avant de remettre le panier
+        </div>
+
+        <div style="margin-top:auto; display:flex; flex-direction:column; gap:12px;">
+            <a href="index.php?module=reservation&action=valider_retrait"
+               style="text-align:center; padding:14px; border:2px solid #2e7d4f; border-radius:12px; background:#fff; color:#2e7d4f; font-weight:600; text-decoration:none;">
+                Saisir un autre code
+            </a>
+            <form method="post" action="index.php?module=reservation&action=confirmer_retrait">
+                <input type="hidden" name="id_reservation" value="' . (int) $r['id_reservation'] . '">
+                <button type="submit"
+                        style="width:100%; padding:14px; border:0; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600;">
+                    Valider le retrait
+                </button>
+            </form>
+        </div>';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
+    public function retrait_valide(): void
+    {
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<div class="alert alert-success">Retrait validé !</div>';
+        echo '<a href="index.php?module=reservation&action=valider_retrait">Valider un autre retrait</a>';
 
         echo $this->fermer_cadre_mobile();
     }

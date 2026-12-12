@@ -20,19 +20,19 @@ class Comp_menu_nav
 
         if ($role === 'commercant') {
             $items = [
-                ['href' => 'index.php?module=offre&action=liste',            'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action !== 'publier')],
-                ['href' => 'index.php?module=offre&action=publier',          'label' => 'Offres',   'icon' => 'sac',        'active' => ($module === 'offre' && $action === 'publier')],
-                ['href' => 'index.php?module=reservation&action=confirmation', 'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation')],
-                ['href' => 'index.php?module=offre&action=liste',            'label' => 'Ventes',   'icon' => 'graphique',  'active' => false],
-                ['href' => 'index.php?module=profil&action=voir',            'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],
+                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action !== 'publier')],
+                ['href' => 'index.php?module=offre&action=publier',               'label' => 'Offres',   'icon' => 'sac',        'active' => ($module === 'offre' && $action === 'publier')],
+                ['href' => 'index.php?module=reservation&action=valider_retrait', 'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation')],
+                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Ventes',   'icon' => 'graphique',  'active' => false],
+                ['href' => 'index.php?module=profil&action=voir',                 'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],
             ];
         } else {
             $items = [
-                ['href' => 'index.php?module=offre&action=liste',            'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action === 'liste')],
-                ['href' => 'index.php?module=offre&action=liste',            'label' => 'Paniers',  'icon' => 'sac',        'active' => ($module === 'offre' && $action !== 'liste')],
-                ['href' => 'index.php?module=reservation&action=confirmation', 'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation')],
-                ['href' => 'index.php?module=offre&action=liste',            'label' => 'Favoris',  'icon' => 'coeur',      'active' => false],
-                ['href' => 'index.php?module=profil&action=voir',            'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],
+                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action === 'liste')],
+                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Paniers',  'icon' => 'sac',        'active' => ($module === 'offre' && $action !== 'liste')],
+                ['href' => 'index.php?module=reservation&action=confirmation',    'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation')],
+                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Favoris',  'icon' => 'coeur',      'active' => false],
+                ['href' => 'index.php?module=profil&action=voir',                 'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],
             ];
         }
 
