@@ -16,6 +16,28 @@ class Cont_reservation {
         return isset($_SESSION['role']) && $_SESSION['role'] === 'commercant';
     }
 
+    public function achat() {
+
+        $id = $_SESSION['id'] ?? 0;
+
+        $reference = $_SESSION['dernier_achat'][$id] ?? '';
+
+        if (($_SESSION['role'] ?? '') !== 'habitant'
+            || !$reference) {
+
+            $this->vue->message('Aucun achat à afficher.');
+
+            return;
+        }
+
+        $codes = $this->modele->codesAchat(
+            $reference,
+            $id
+        );
+
+        $this->vue->achat($codes);
+    }
+
     public function reserver() {
         // Seul un habitant connecté peut réserver
         if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'habitant') {
@@ -67,11 +89,21 @@ class Cont_reservation {
             $this->vue->formulaire_retrait("Code introuvable pour votre commerce.");
             return;
         }
-        if ($reservation['statut'] !== 'reservee') {
+        if ($reservation['statut'] === 'recuperee') {
             $this->vue->formulaire_retrait("Ce panier a déjà été retiré.");
             return;
         }
-        $this->vue->carte_retrait($reservation);
+        if ($reservation['statut'] === 'annulee') {
+            $this->vue->formulaire_retrait("Cette réservation a été annulée.");
+            return;
+        }
+
+        // Validation directe, sans étape de confirmation
+        if ($this->modele->validerRetrait((int) $reservation['id_reservation'], $_SESSION['id'])) {
+            $this->vue->retrait_valide($reservation);
+        } else {
+            $this->vue->formulaire_retrait("Impossible de valider ce retrait.");
+        }
     }
 
     public function confirmer_retrait() {
@@ -86,6 +118,24 @@ class Cont_reservation {
         } else {
             $this->vue->formulaire_retrait("Impossible de valider ce retrait.");
         }
+    }
+
+    public function historique() {
+        if (!$this->estCommercant()) {
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $ventes = $this->modele->getHistoriqueVentes($_SESSION['id']);
+
+        $totalQuantite = 0;
+        $totalMontant = 0.0;
+        foreach ($ventes as $v) {
+            $totalQuantite += (int) $v['quantite_vendue'];
+            $totalMontant  += (int) $v['quantite_vendue'] * (float) $v['prix'];
+        }
+
+        $this->vue->historique($ventes, $totalQuantite, $totalMontant);
     }
 
     public function print_content() {

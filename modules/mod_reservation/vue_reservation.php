@@ -56,6 +56,59 @@ class Vue_reservation extends Vue_Generique
         echo $this->fermer_cadre_mobile();
     }
 
+    public function achat($codes) {
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '
+            <h2 class="fw-bold mb-4">
+                Achat confirmé
+            </h2>
+    
+            <div class="alert alert-success rounded-4">
+                Votre paiement a été validé.
+            </div>
+    
+            <p class="text-muted">
+                Présentez votre code de retrait
+                au commerçant correspondant.
+            </p>
+        ';
+
+        foreach ($codes as $c) {
+
+            echo '
+                <article class="bg-white rounded-4 shadow-sm p-3 mb-3">
+        
+                    <h3 class="h5 fw-bold">
+                        ' . e($c['nom_commerce']) . '
+                    </h3>
+        
+                    <div class="text-center mt-3">
+        
+                        <p class="text-muted mb-1">
+                            Code de retrait
+                        </p>
+        
+                        <strong class="fs-2 text-gachi">
+                            ' . e($c['code_retrait']) . '
+                        </strong>
+        
+                    </div>
+        
+                </article>';
+        }
+
+        echo '
+            <a class="btn btn-gachi w-100 mt-auto"
+               href="index.php?module=offre&amp;action=liste">
+                Retour aux offres
+            </a>
+        ';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
     public function message(string $texte): void
     {
         echo $this->ouvrir_cadre_mobile();
@@ -131,12 +184,62 @@ class Vue_reservation extends Vue_Generique
         echo $this->fermer_cadre_mobile();
     }
 
-    public function retrait_valide(): void
+    public function retrait_valide(array $r = []): void
+    {
+        $prenom = (string) ($r['prenom'] ?? '');
+        $produit = (string) ($r['nom_produit'] ?? 'Panier');
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<h1 style="color:#14301f;">Valider un retrait</h1>';
+        echo '<div class="alert alert-success">Retrait validé !'
+            . ($prenom !== '' ? ' ' . e($produit) . ' remis à ' . e($prenom) . '.' : '')
+            . '</div>';
+        echo '
+    <a href="index.php?module=reservation&action=valider_retrait"
+       style="text-align:center; padding:14px; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600; text-decoration:none;">
+        Valider un autre retrait
+    </a>';
+
+        echo $this->fermer_cadre_mobile();
+    }
+    public function historique(array $ventes, int $totalQuantite, float $totalMontant): void
     {
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<div class="alert alert-success">Retrait validé !</div>';
-        echo '<a href="index.php?module=reservation&action=valider_retrait">Valider un autre retrait</a>';
+        echo '<h1 style="color:#14301f; font-size:1.7rem; margin-bottom:16px;">Historique ventes</h1>';
+
+        echo '<div style="background:#fff; border-radius:16px; padding:18px; margin-bottom:14px;">
+        <div style="color:#5f6b63; margin-bottom:12px;">Commandes terminées</div>';
+
+        if (empty($ventes)) {
+            echo '<p style="color:#5f6b63; margin:0;">Aucune vente pour le moment.</p>';
+        }
+
+        foreach ($ventes as $v) {
+            echo '
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0;">
+            <strong style="color:#14301f;">' . e((string) $v['nom_produit']) . ' '
+                . number_format((float) $v['prix'], 2, ',', ' ') . '€</strong>
+            <span style="white-space:nowrap; background:#dcebdf; color:#2e7d4f; padding:6px 14px; border-radius:20px; font-weight:600; font-size:0.85rem;">
+                Récupéré x' . (int) $v['quantite_vendue'] . '
+            </span>
+        </div>';
+        }
+
+        echo '</div>';
+
+        echo '
+    <div style="display:flex; gap:12px;">
+        <div style="flex:1; background:#fff; border-radius:16px; padding:16px;">
+            <div style="color:#8a948d; font-size:0.9rem;">Quantités vendues</div>
+            <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . $totalQuantite . '</div>
+        </div>
+        <div style="flex:1; background:#fff; border-radius:16px; padding:16px;">
+            <div style="color:#8a948d; font-size:0.9rem;">Total des ventes</div>
+            <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . number_format($totalMontant, 2, ',', ' ') . ' €</div>
+        </div>
+    </div>';
 
         echo $this->fermer_cadre_mobile();
     }

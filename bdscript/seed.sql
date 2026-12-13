@@ -22,5 +22,6 @@ WHERE nom_produit = 'Panier viennoiseries';
 UPDATE offre SET categorie = 'Restauration'
 WHERE nom_produit = 'Sandwichs';
 
-INSERT INTO reservation (quantite, code_retrait, id_habitant, id_offre) VALUES (1, 'A7K-29', 1, 1);
+INSERT INTO reservation (quantite, prix_unitaire, code_retrait, id_habitant, id_offre)
+VALUES (1, 3.00, 'A7K-29', 1, 1);
 INSERT INTO favori (id_habitant, id_commercant) VALUES (1, 1);
