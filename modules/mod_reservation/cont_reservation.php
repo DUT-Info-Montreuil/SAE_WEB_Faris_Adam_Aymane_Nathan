@@ -16,6 +16,28 @@ class Cont_reservation {
         return isset($_SESSION['role']) && $_SESSION['role'] === 'commercant';
     }
 
+    public function achat() {
+
+        $id = $_SESSION['id'] ?? 0;
+
+        $reference = $_SESSION['dernier_achat'][$id] ?? '';
+
+        if (($_SESSION['role'] ?? '') !== 'habitant'
+            || !$reference) {
+
+            $this->vue->message('Aucun achat à afficher.');
+
+            return;
+        }
+
+        $codes = $this->modele->codesAchat(
+            $reference,
+            $id
+        );
+
+        $this->vue->achat($codes);
+    }
+
     public function reserver() {
         // Seul un habitant connecté peut réserver
         if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'habitant') {

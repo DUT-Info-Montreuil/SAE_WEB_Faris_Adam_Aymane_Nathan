@@ -13,6 +13,69 @@ class Modele_reservation extends connexion {
         return $code . '-' . random_int(10, 99);   // ex. A7K-29
     }
 
+    public function creerPourAchat($reference, $id) {
+
+        $req = self::$bdd->prepare("
+        SELECT id_commercant, SUM(quantite) AS quantite
+        FROM ligne_achat
+        WHERE reference = ?
+        AND id_habitant = ?
+        GROUP BY id_commercant
+        ");
+
+        $req->execute([$reference, $id]);
+
+        $groupes = $req->fetchAll();
+
+        $insert = self::$bdd->prepare("
+        INSERT INTO reservation
+        (reference_achat, id_habitant, id_commercant,
+         quantite, code_retrait)
+        VALUES (?, ?, ?, ?, ?)
+        ");
+
+        $existe = self::$bdd->prepare("
+        SELECT COUNT(*)
+        FROM reservation
+        WHERE code_retrait = ?
+        ");
+
+        foreach ($groupes as $g) {
+
+            do {
+                $code = $this->genererCode();
+
+                $existe->execute([$code]);
+
+            } while ($existe->fetchColumn() > 0);
+
+            $insert->execute([
+                $reference,
+                $id,
+                $g['id_commercant'],
+                $g['quantite'],
+                $code
+            ]);
+        }
+    }
+
+    public function codesAchat($reference, $id) {
+
+        $req = self::$bdd->prepare("
+        SELECT c.nom_commerce, r.code_retrait
+        FROM reservation r
+        JOIN commercant c
+        ON c.id_commercant = r.id_commercant
+        WHERE r.reference_achat = ?
+        AND r.id_habitant = ?
+        ORDER BY c.nom_commerce
+        ");
+
+        $req->execute([$reference, $id]);
+
+        return $req->fetchAll();
+    }
+
     public function reserver($idHabitant, $idOffre) {
         $req = self::$bdd->prepare("
             UPDATE offre SET quantite_disponible = quantite_disponible - 1
@@ -58,12 +121,20 @@ class Modele_reservation extends connexion {
     public function getReservationParCode($code, $idCommercant) {
         $req = self::$bdd->prepare("
         SELECT r.id_reservation, r.quantite, r.statut, h.prenom,
-               o.nom_produit, o.heure_limite_retrait
+               COALESCE(o.nom_produit, 'Panier') AS nom_produit,
+               o.heure_limite_retrait
         FROM reservation r
-        JOIN offre o ON o.id_offre = r.id_offre
+        LEFT JOIN offre o ON o.id_offre = r.id_offre
         JOIN habitant h ON h.id_habitant = r.id_habitant
-        WHERE r.code_retrait = :code AND o.id_commercant = :commercant");
-        $req->execute([':code' => $code, ':commercant' => $idCommercant]);
+        WHERE r.code_retrait = :code
+        AND COALESCE(r.id_commercant, o.id_commercant) = :commercant
+    ");
+
+        $req->execute([
+            ':code' => $code,
+            ':commercant' => $idCommercant
+        ]);
+
         return $req->fetch();
     }
 
@@ -72,22 +143,52 @@ class Modele_reservation extends connexion {
         UPDATE reservation
         SET statut = 'recuperee'
         WHERE id_reservation = :id
-          AND statut = 'en_cours'
-          AND id_offre IN (SELECT id_offre FROM offre WHERE id_commercant = :commercant)");
-        $req->execute([':id' => $idReservation, ':commercant' => $idCommercant]);
+        AND statut = 'en_cours'
+        AND COALESCE(id_commercant, (
+            SELECT o.id_commercant
+            FROM offre o
+            WHERE o.id_offre = reservation.id_offre
+        )) = :commercant
+    ");
+
+        $req->execute([
+            ':id' => $idReservation,
+            ':commercant' => $idCommercant
+        ]);
+
         return $req->rowCount() > 0;
     }
 
     public function getHistoriqueVentes($idCommercant) {
         $req = self::$bdd->prepare("
-        SELECT o.id_offre, o.nom_produit, r.prix_unitaire AS prix,
-               SUM(r.quantite) AS quantite_vendue
-        FROM reservation r
-        JOIN offre o ON o.id_offre = r.id_offre
-        WHERE o.id_commercant = :commercant
-          AND r.statut = 'recuperee'
-        GROUP BY o.id_offre, o.nom_produit, r.prix_unitaire
-        ORDER BY MAX(r.date_reservation) DESC");
+        SELECT id_offre, nom_produit, prix,
+               SUM(quantite) AS quantite_vendue
+        FROM (
+            SELECT o.id_offre, o.nom_produit,
+                   r.prix_unitaire AS prix,
+                   r.quantite, r.date_reservation AS date_vente
+            FROM reservation r
+            JOIN offre o ON o.id_offre = r.id_offre
+            WHERE o.id_commercant = :commercant
+              AND r.statut = 'recuperee'
+              AND r.reference_achat IS NULL
+
+            UNION ALL
+
+            SELECT l.id_offre, l.nom_produit,
+                   l.prix_centimes / 100.0 AS prix,
+                   l.quantite, l.date_achat AS date_vente
+            FROM ligne_achat l
+            JOIN reservation r
+                ON r.reference_achat = l.reference
+                AND r.id_commercant = l.id_commercant
+            WHERE l.id_commercant = :commercant
+              AND r.statut = 'recuperee'
+        ) AS ventes
+        GROUP BY id_offre, nom_produit, prix
+        ORDER BY MAX(date_vente) DESC
+    ");
+
         $req->execute([':commercant' => $idCommercant]);
         return $req->fetchAll();
     }
