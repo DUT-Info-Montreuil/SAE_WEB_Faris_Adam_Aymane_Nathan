@@ -22,12 +22,13 @@ class Modele_reservation extends connexion {
             return false;
         }
 
-        // Insertion avec un code unique (on réessaie en cas de collision)
         for ($essai = 0; $essai < 5; $essai++) {
             try {
                 $req = self::$bdd->prepare("
-                    INSERT INTO reservation (quantite, id_habitant, id_offre, code_retrait)
-                    VALUES (1, :habitant, :offre, :code)");
+                    INSERT INTO reservation (quantite, prix_unitaire, id_habitant, id_offre, code_retrait)
+                    SELECT 1, prix, :habitant, id_offre, :code
+                    FROM offre
+                    WHERE id_offre = :offre");
                 $req->execute([
                     ':habitant' => $idHabitant,
                     ':offre'    => $idOffre,
@@ -75,6 +76,20 @@ class Modele_reservation extends connexion {
           AND id_offre IN (SELECT id_offre FROM offre WHERE id_commercant = :commercant)");
         $req->execute([':id' => $idReservation, ':commercant' => $idCommercant]);
         return $req->rowCount() > 0;
+    }
+
+    public function getHistoriqueVentes($idCommercant) {
+        $req = self::$bdd->prepare("
+        SELECT o.id_offre, o.nom_produit, r.prix_unitaire AS prix,
+               SUM(r.quantite) AS quantite_vendue
+        FROM reservation r
+        JOIN offre o ON o.id_offre = r.id_offre
+        WHERE o.id_commercant = :commercant
+          AND r.statut = 'recuperee'
+        GROUP BY o.id_offre, o.nom_produit, r.prix_unitaire
+        ORDER BY MAX(r.date_reservation) DESC");
+        $req->execute([':commercant' => $idCommercant]);
+        return $req->fetchAll();
     }
 }
 ?>

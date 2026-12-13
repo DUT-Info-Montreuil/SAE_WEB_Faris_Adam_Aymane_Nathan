@@ -16,5 +16,5 @@ INSERT INTO offre (nom_produit, description, prix, quantite_disponible, heure_de
 ('Sandwichs', 'Sandwichs jambon-beurre', 2.50, 2, datetime('now', 'start of day', '+18 hours'), datetime('now', 'start of day', '+19 hours'), 1),
 ('Panier epuise', 'Exemple sans stock', 2.00, 0, datetime('now', 'start of day', '+18 hours'), datetime('now', 'start of day', '+19 hours'), 1);
 
-INSERT INTO reservation (quantite, code_retrait, id_habitant, id_offre) VALUES (1, 'A7K-29', 1, 1);
+INSERT INTO reservation (quantite, prix_unitaire, code_retrait, id_habitant, id_offre) VALUES (1, 3.00, 'A7K-29', 1, 1);
 INSERT INTO favori (id_habitant, id_commercant) VALUES (1, 1);

@@ -149,4 +149,44 @@ class Vue_reservation extends Vue_Generique
 
         echo $this->fermer_cadre_mobile();
     }
+    public function historique(array $ventes, int $totalQuantite, float $totalMontant): void
+    {
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '<h1 style="color:#14301f; font-size:1.7rem; margin-bottom:16px;">Historique ventes</h1>';
+
+        echo '<div style="background:#fff; border-radius:16px; padding:18px; margin-bottom:14px;">
+        <div style="color:#5f6b63; margin-bottom:12px;">Commandes terminées</div>';
+
+        if (empty($ventes)) {
+            echo '<p style="color:#5f6b63; margin:0;">Aucune vente pour le moment.</p>';
+        }
+
+        foreach ($ventes as $v) {
+            echo '
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0;">
+            <strong style="color:#14301f;">' . e((string) $v['nom_produit']) . ' '
+                . number_format((float) $v['prix'], 2, ',', ' ') . '€</strong>
+            <span style="white-space:nowrap; background:#dcebdf; color:#2e7d4f; padding:6px 14px; border-radius:20px; font-weight:600; font-size:0.85rem;">
+                Récupéré x' . (int) $v['quantite_vendue'] . '
+            </span>
+        </div>';
+        }
+
+        echo '</div>';
+
+        echo '
+    <div style="display:flex; gap:12px;">
+        <div style="flex:1; background:#fff; border-radius:16px; padding:16px;">
+            <div style="color:#8a948d; font-size:0.9rem;">Quantités vendues</div>
+            <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . $totalQuantite . '</div>
+        </div>
+        <div style="flex:1; background:#fff; border-radius:16px; padding:16px;">
+            <div style="color:#8a948d; font-size:0.9rem;">Total des ventes</div>
+            <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . number_format($totalMontant, 2, ',', ' ') . ' €</div>
+        </div>
+    </div>';
+
+        echo $this->fermer_cadre_mobile();
+    }
 }

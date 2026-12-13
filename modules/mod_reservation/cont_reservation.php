@@ -98,6 +98,24 @@ class Cont_reservation {
         }
     }
 
+    public function historique() {
+        if (!$this->estCommercant()) {
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $ventes = $this->modele->getHistoriqueVentes($_SESSION['id']);
+
+        $totalQuantite = 0;
+        $totalMontant = 0.0;
+        foreach ($ventes as $v) {
+            $totalQuantite += (int) $v['quantite_vendue'];
+            $totalMontant  += (int) $v['quantite_vendue'] * (float) $v['prix'];
+        }
+
+        $this->vue->historique($ventes, $totalQuantite, $totalMontant);
+    }
+
     public function print_content() {
         return $this->vue->close_buffer();
     }
