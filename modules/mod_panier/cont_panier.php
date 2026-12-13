@@ -114,8 +114,19 @@ class Cont_panier {
             if ($action === 'annuler') {
                 $message = 'Paiement annulé. Ton panier est conservé.';
             } elseif ($this->modele->payer($id, $panier, $recap)) {
+
                 unset($_SESSION['panier'][$id]);
-                $message = 'Paiement effectuer';
+
+                $_SESSION['dernier_achat'][$id] = $recap['reference'];
+
+                header(
+                    'Location: index.php?module=reservation&action=achat',
+                    true,
+                    303
+                );
+
+                exit;
+
             } else {
                 $message = 'Paiement non effectué. Vérifie ton panier et les stocks.';
             }

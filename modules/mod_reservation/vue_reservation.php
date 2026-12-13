@@ -56,6 +56,59 @@ class Vue_reservation extends Vue_Generique
         echo $this->fermer_cadre_mobile();
     }
 
+    public function achat($codes) {
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '
+            <h2 class="fw-bold mb-4">
+                Achat confirmé
+            </h2>
+    
+            <div class="alert alert-success rounded-4">
+                Votre paiement a été validé.
+            </div>
+    
+            <p class="text-muted">
+                Présentez votre code de retrait
+                au commerçant correspondant.
+            </p>
+        ';
+
+        foreach ($codes as $c) {
+
+            echo '
+                <article class="bg-white rounded-4 shadow-sm p-3 mb-3">
+        
+                    <h3 class="h5 fw-bold">
+                        ' . e($c['nom_commerce']) . '
+                    </h3>
+        
+                    <div class="text-center mt-3">
+        
+                        <p class="text-muted mb-1">
+                            Code de retrait
+                        </p>
+        
+                        <strong class="fs-2 text-gachi">
+                            ' . e($c['code_retrait']) . '
+                        </strong>
+        
+                    </div>
+        
+                </article>';
+        }
+
+        echo '
+            <a class="btn btn-gachi w-100 mt-auto"
+               href="index.php?module=offre&amp;action=liste">
+                Retour aux offres
+            </a>
+        ';
+
+        echo $this->fermer_cadre_mobile();
+    }
+
     public function message(string $texte): void
     {
         echo $this->ouvrir_cadre_mobile();

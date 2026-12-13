@@ -13,6 +13,69 @@ class Modele_reservation extends connexion {
         return $code . '-' . random_int(10, 99);   // ex. A7K-29
     }
 
+    public function creerPourAchat($reference, $id) {
+
+        $req = self::$bdd->prepare("
+        SELECT id_commercant, SUM(quantite) AS quantite
+        FROM ligne_achat
+        WHERE reference = ?
+        AND id_habitant = ?
+        GROUP BY id_commercant
+        ");
+
+        $req->execute([$reference, $id]);
+
+        $groupes = $req->fetchAll();
+
+        $insert = self::$bdd->prepare("
+        INSERT INTO reservation
+        (reference_achat, id_habitant, id_commercant,
+         quantite, code_retrait)
+        VALUES (?, ?, ?, ?, ?)
+        ");
+
+        $existe = self::$bdd->prepare("
+        SELECT COUNT(*)
+        FROM reservation
+        WHERE code_retrait = ?
+        ");
+
+        foreach ($groupes as $g) {
+
+            do {
+                $code = $this->genererCode();
+
+                $existe->execute([$code]);
+
+            } while ($existe->fetchColumn() > 0);
+
+            $insert->execute([
+                $reference,
+                $id,
+                $g['id_commercant'],
+                $g['quantite'],
+                $code
+            ]);
+        }
+    }
+
+    public function codesAchat($reference, $id) {
+
+        $req = self::$bdd->prepare("
+        SELECT c.nom_commerce, r.code_retrait
+        FROM reservation r
+        JOIN commercant c
+        ON c.id_commercant = r.id_commercant
+        WHERE r.reference_achat = ?
+        AND r.id_habitant = ?
+        ORDER BY c.nom_commerce
+        ");
+
+        $req->execute([$reference, $id]);
+
+        return $req->fetchAll();
+    }
+
     public function reserver($idHabitant, $idOffre) {
         $req = self::$bdd->prepare("
             UPDATE offre SET quantite_disponible = quantite_disponible - 1

@@ -1,6 +1,7 @@
 <?php
 if (!defined('APP_SECURE')) die('Accès interdit.');
 require_once __DIR__ . '/../mod_offre/modele_offre.php';
+require_once __DIR__ . '/../mod_reservation/modele_reservation.php';
 
 class Modele_panier extends connexion {
     private $modeleOffre;
@@ -82,7 +83,15 @@ class Modele_panier extends connexion {
                 $params['prix'] = (int) round($ligne['prix'] * 100);
                 $achat->execute($params);
             }
+            $reservations = new Modele_reservation();
+
+            $reservations->creerPourAchat(
+                $recap['reference'],
+                $id
+            );
+
             self::$bdd->commit();
+
             return true;
         } catch (PDOException $e) {
             if (self::$bdd->inTransaction()) {
