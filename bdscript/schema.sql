@@ -57,6 +57,7 @@ CREATE TABLE reservation (
     date_reservation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     quantite         INTEGER NOT NULL DEFAULT 1 CHECK (quantite > 0),
     code_retrait     TEXT UNIQUE,
+    prix_unitaire    REAL NOT NULL DEFAULT 0 CHECK (prix_unitaire >= 0),
     statut           TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'recuperee', 'annulee')),
     id_habitant      INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
     id_offre         INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE

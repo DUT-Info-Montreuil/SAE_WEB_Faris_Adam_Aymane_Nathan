@@ -28,6 +28,10 @@ class Mod_reservation {
                 $this->controleur->confirmer_retrait();
                 break;
 
+            case 'historique':
+                $this->controleur->historique();
+                break;
+
             default:
                 echo "<p>Action inconnue.</p>";
                 break;

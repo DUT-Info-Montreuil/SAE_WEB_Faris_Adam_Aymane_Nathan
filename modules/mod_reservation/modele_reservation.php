@@ -22,12 +22,13 @@ class Modele_reservation extends connexion {
             return false;
         }
 
-        // Insertion avec un code unique (on réessaie en cas de collision)
         for ($essai = 0; $essai < 5; $essai++) {
             try {
                 $req = self::$bdd->prepare("
-                    INSERT INTO reservation (quantite, id_habitant, id_offre, code_retrait)
-                    VALUES (1, :habitant, :offre, :code)");
+                    INSERT INTO reservation (quantite, prix_unitaire, id_habitant, id_offre, code_retrait)
+                    SELECT 1, prix, :habitant, id_offre, :code
+                    FROM offre
+                    WHERE id_offre = :offre");
                 $req->execute([
                     ':habitant' => $idHabitant,
                     ':offre'    => $idOffre,
@@ -56,26 +57,39 @@ class Modele_reservation extends connexion {
 
     public function getReservationParCode($code, $idCommercant) {
         $req = self::$bdd->prepare("
-            SELECT r.id_reservation, r.quantite, r.statut, h.prenom,
-                   o.nom_produit, o.heure_limite_retrait
-            FROM reservation r
-            JOIN offre o ON o.id_offre = r.id_offre
-            JOIN habitant h ON h.id_habitant = r.id_habitant
-            WHERE r.code_retrait = :code AND o.id_commercant = :commercant");
+        SELECT r.id_reservation, r.quantite, r.statut, h.prenom,
+               o.nom_produit, o.heure_limite_retrait
+        FROM reservation r
+        JOIN offre o ON o.id_offre = r.id_offre
+        JOIN habitant h ON h.id_habitant = r.id_habitant
+        WHERE r.code_retrait = :code AND o.id_commercant = :commercant");
         $req->execute([':code' => $code, ':commercant' => $idCommercant]);
         return $req->fetch();
     }
 
     public function validerRetrait($idReservation, $idCommercant) {
         $req = self::$bdd->prepare("
-            UPDATE reservation r
-            JOIN offre o ON o.id_offre = r.id_offre
-            SET r.statut = 'retiree', r.date_retrait = NOW()
-            WHERE r.id_reservation = :id
-              AND o.id_commercant = :commercant
-              AND r.statut = 'reservee'");
+        UPDATE reservation
+        SET statut = 'recuperee'
+        WHERE id_reservation = :id
+          AND statut = 'en_cours'
+          AND id_offre IN (SELECT id_offre FROM offre WHERE id_commercant = :commercant)");
         $req->execute([':id' => $idReservation, ':commercant' => $idCommercant]);
         return $req->rowCount() > 0;
+    }
+
+    public function getHistoriqueVentes($idCommercant) {
+        $req = self::$bdd->prepare("
+        SELECT o.id_offre, o.nom_produit, r.prix_unitaire AS prix,
+               SUM(r.quantite) AS quantite_vendue
+        FROM reservation r
+        JOIN offre o ON o.id_offre = r.id_offre
+        WHERE o.id_commercant = :commercant
+          AND r.statut = 'recuperee'
+        GROUP BY o.id_offre, o.nom_produit, r.prix_unitaire
+        ORDER BY MAX(r.date_reservation) DESC");
+        $req->execute([':commercant' => $idCommercant]);
+        return $req->fetchAll();
     }
 }
 ?>
