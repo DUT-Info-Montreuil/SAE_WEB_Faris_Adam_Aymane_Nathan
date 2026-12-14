@@ -22,6 +22,7 @@ CREATE TABLE habitant (
     prenom            TEXT NOT NULL,
     email             TEXT NOT NULL UNIQUE,
     mot_de_passe_hash TEXT NOT NULL,
+    allergenes        TEXT DEFAULT NULL,
     statut_compte     TEXT NOT NULL DEFAULT 'actif' CHECK (statut_compte IN ('actif', 'suspendu'))
 );
 
@@ -44,6 +45,7 @@ CREATE TABLE offre (
     nom_produit          TEXT NOT NULL,
     description          TEXT,
     prix                 REAL NOT NULL CHECK (prix >= 0),
+    prix_initial         REAL CHECK (prix_initial IS NULL OR prix_initial >= prix),
     quantite_disponible  INTEGER NOT NULL CHECK (quantite_disponible >= 0),
     heure_debut_retrait  TEXT NOT NULL,
     heure_limite_retrait TEXT NOT NULL,
