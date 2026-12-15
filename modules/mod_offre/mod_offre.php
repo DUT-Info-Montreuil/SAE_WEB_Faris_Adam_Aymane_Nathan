@@ -13,6 +13,11 @@ class Mod_offre {
         $action = isset($_GET['action']) ? $_GET['action'] : 'liste';
 
         switch ($action) {
+            case 'acceuil':
+            case 'tableau_bord':
+                $this->controleur->acceuil();
+                break;
+
             case 'liste':
                 $this->controleur->liste();
                 break;
