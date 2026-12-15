@@ -46,6 +46,19 @@ class Cont_offre {
             && isset($_SESSION['role']) && $_SESSION['role'] === 'commercant';
     }
 
+    public function acceuil() {
+        if (!$this->estCommercant()) {
+            http_response_code(403);
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $nomCommerce = $this->modele->getNomCommerce($_SESSION['id']);
+        $nbOffresActives = $this->modele->compterOffresActives($_SESSION['id']);
+
+        $this->vue->acceuil($nomCommerce, $nbOffresActives);
+    }
+
     private function csrfValide() {
         return !empty($_POST['csrf_token']) && !empty($_SESSION['csrf_token'])
             && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
@@ -263,5 +276,4 @@ class Cont_offre {
         return null;
     }
 }
-
 ?>
