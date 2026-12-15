@@ -63,7 +63,6 @@ class Modele_offre extends connexion {
         return self::$bdd->lastInsertId();
     }
 
-    // Toutes les offres d'un commerçant (y compris épuisées)
     public function getOffresCommercant($idCommercant) {
         $req = self::$bdd->prepare($this->select . "
             WHERE o.id_commercant = :commercant
@@ -72,7 +71,6 @@ class Modele_offre extends connexion {
         return $req->fetchAll();
     }
 
-    // Une offre, seulement si elle appartient à ce commerçant
     public function getOffrePourCommercant($idOffre, $idCommercant) {
         $req = self::$bdd->prepare($this->select . "
             WHERE o.id_offre = :id AND o.id_commercant = :commercant");
@@ -114,6 +112,24 @@ class Modele_offre extends connexion {
             WHERE id_offre = :id AND id_commercant = :commercant");
         $req->execute([':id' => $idOffre, ':commercant' => $idCommercant]);
         return $req->rowCount() > 0;
+    }
+
+    public function getNomCommerce($idCommercant) {
+        $req = self::$bdd->prepare("
+        SELECT nom_commerce FROM commercant
+        WHERE id_commercant = :commercant");
+        $req->execute([':commercant' => $idCommercant]);
+        $nom = $req->fetchColumn();
+        return $nom === false ? '' : (string) $nom;
+    }
+
+    public function compterOffresActives($idCommercant) {
+        $req = self::$bdd->prepare("
+        SELECT COUNT(*) FROM offre
+        WHERE id_commercant = :commercant
+          AND quantite_disponible > 0");
+        $req->execute([':commercant' => $idCommercant]);
+        return (int) $req->fetchColumn();
     }
 }
 
