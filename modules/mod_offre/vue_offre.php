@@ -295,4 +295,43 @@ class Vue_offre extends Vue_generique
         echo '<div class="alert alert-success">' . e($texte) . '</div>';
         echo $this->fermer_cadre_mobile();
     }
+
+    public function acceuil(string $nomCommerce, int $nbOffresActives): void
+    {
+        $lien = static function (string $href, string $libelle): string {
+            return '
+        <a href="' . $href . '"
+           style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border-radius:18px; padding:18px 20px; margin-bottom:14px; color:#1b241d; font-size:1.05rem; font-weight:500; text-decoration:none; box-shadow:0 4px 12px rgba(20,48,31,0.05);">
+            <span>' . $libelle . '</span>
+            <span style="color:#3d4840; font-size:1.25rem; line-height:1;">&rsaquo;</span>
+        </a>';
+        };
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '
+    <div style="color:#2d7a46; font-size:0.75rem; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; margin-bottom:2px;">ÉCRAN 09</div>
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+        <h1 style="color:#161d18; font-size:1.75rem; font-weight:700; margin:0; line-height:1.15;">Tableau de bord</h1>
+        <span style="display:inline-block; width:26px; height:26px; border-radius:50%; background-color:#d8ded8; flex-shrink:0;"></span>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:center; height:124px; border-radius:20px; margin-bottom:16px; padding:0 16px; text-align:center; background:linear-gradient(115deg, #d7ead8 0%, #e7e8ce 48%, #f8dec0 100%); color:#1d4e2e; font-size:1rem; font-weight:500; box-shadow:0 3px 10px rgba(20,48,31,0.04);">'
+            . e($nomCommerce) . '</div>
+
+    <div style="background:#ffffff; border-radius:20px; padding:18px 20px; margin-bottom:16px; box-shadow:0 4px 12px rgba(20,48,31,0.05);">
+        <div style="color:#6c757d; font-size:0.95rem; font-weight:400; margin-bottom:4px;">Offres actives</div>
+        <div style="color:#2b7a44; font-size:2rem; font-weight:700; line-height:1.1;">' . $nbOffresActives . '</div>
+    </div>
+
+    <a href="index.php?module=offre&action=mes_offres"
+       style="display:block; text-align:center; padding:16px 20px; border-radius:16px; background:#2e7d47; color:#ffffff; font-size:1.05rem; font-weight:600; text-decoration:none; margin-bottom:16px; box-shadow:0 4px 12px rgba(46,125,71,0.18);">
+        Voir les offres
+    </a>'
+            . $lien('index.php?module=reservation&action=valider_retrait', 'Gérer les réservations')
+            . $lien('index.php?module=reservation&action=historique', 'Historique des ventes')
+            . $lien('index.php?module=profil&action=voir', 'Profil commerce');
+
+        echo $this->fermer_cadre_mobile();
+    }
 }
