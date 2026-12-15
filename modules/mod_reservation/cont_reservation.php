@@ -141,5 +141,25 @@ class Cont_reservation {
     public function print_content() {
         return $this->vue->close_buffer();
     }
+
+
+    public function liste() {
+
+        if (($_SESSION['role'] ?? '') !== 'habitant'
+            || empty($_SESSION['id'])) {
+
+            $this->vue->message(
+                'Connectez-vous avec un compte habitant.'
+            );
+
+            return;
+        }
+
+        $reservations = $this->modele->actives(
+            $_SESSION['id']
+        );
+
+        $this->vue->liste($reservations);
+    }
 }
 ?>

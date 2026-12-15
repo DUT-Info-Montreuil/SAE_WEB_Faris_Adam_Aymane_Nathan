@@ -243,4 +243,129 @@ class Vue_reservation extends Vue_Generique
 
         echo $this->fermer_cadre_mobile();
     }
+
+    public function liste($reservations) {
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '
+    <h2 class="fw-bold mb-4">
+        Mes réservations
+    </h2>';
+
+        if (empty($reservations)) {
+
+            echo '
+        <p class="text-center text-muted mt-5">
+            Aucune réservation en cours.
+        </p>';
+        }
+
+        foreach ($reservations as $produits) {
+
+            $r = $produits[0];
+
+            echo '
+        <section class="bg-white rounded-4 shadow-sm p-3 mb-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-2">
+
+                <h3 class="h5 fw-bold mb-0">
+                    ' . e($r['nom_commerce']) . '
+                </h3>
+
+                <span class="badge rounded-pill bg-success">
+                    À récupérer
+                </span>
+
+            </div>
+
+            <p class="text-muted small mb-3">
+                ' . e($r['adresse']) . '
+            </p>';
+
+            $total = 0;
+
+            foreach ($produits as $p) {
+
+                $montant = $p['quantite'] * $p['prix'];
+
+                $total += $montant;
+
+                echo '
+            <div class="border-top py-3">
+
+                <div class="d-flex justify-content-between">
+
+                    <strong>
+                        ' . (int) $p['quantite'] . ' ×
+                        ' . e($p['produit']) . '
+                    </strong>
+
+                    <strong class="text-success">
+                        ' . number_format($montant, 2, ',', ' ') . ' €
+                    </strong>
+
+                </div>';
+
+                if ($p['heure_debut_retrait']
+                    && $p['heure_limite_retrait']) {
+
+                    $debut = strtotime($p['heure_debut_retrait']);
+                    $fin = strtotime($p['heure_limite_retrait']);
+
+                    $date = date('d/m/Y', $debut);
+                    $heureDebut = date('H:i', $debut);
+                    $heureFin = date('H:i', $fin);
+
+                    if (date('Y-m-d', $debut) !== date('Y-m-d', $fin)) {
+                        $heureFin = date('d/m/Y H:i', $fin);
+                    }
+
+                    echo '
+                <div class="small text-muted mt-2">
+                    Retrait le ' . $date . '<br>
+                    De ' . $heureDebut . ' à ' . $heureFin . '
+                </div>';
+                }
+
+                echo '</div>';
+            }
+
+            echo '
+            <div class="d-flex justify-content-between
+                        border-top pt-3 mb-3">
+
+                <strong>Total payé</strong>
+
+                <strong class="text-success fs-5">
+                    ' . number_format($total, 2, ',', ' ') . ' €
+                </strong>
+
+            </div>
+
+            <div class="bg-success-subtle text-center rounded-4 p-3">
+
+                <small class="text-success">
+                    Code de retrait
+                </small>
+
+                <br>
+
+                <strong class="fs-3 text-success">
+                    ' . e($r['code_retrait']) . '
+                </strong>
+
+            </div>
+
+            <p class="small text-muted text-center mt-3 mb-0">
+                Présentez ce code au commerçant.
+            </p>
+
+        </section>';
+        }
+
+        echo $this->fermer_cadre_mobile();
+    }
 }

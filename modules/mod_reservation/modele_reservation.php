@@ -127,7 +127,8 @@ class Modele_reservation extends connexion {
         LEFT JOIN offre o ON o.id_offre = r.id_offre
         JOIN habitant h ON h.id_habitant = r.id_habitant
         WHERE r.code_retrait = :code
-        AND COALESCE(r.id_commercant, o.id_commercant) = :commercant
+        AND COALESCE(r.id_commercant, o.id_commercant) 
+                = CAST(:commercant AS INTEGER)
     ");
 
         $req->execute([
@@ -148,7 +149,7 @@ class Modele_reservation extends connexion {
             SELECT o.id_commercant
             FROM offre o
             WHERE o.id_offre = reservation.id_offre
-        )) = :commercant
+        )) = CAST(:commercant AS INTEGER)
     ");
 
         $req->execute([
@@ -191,6 +192,52 @@ class Modele_reservation extends connexion {
 
         $req->execute([':commercant' => $idCommercant]);
         return $req->fetchAll();
+    }
+
+
+    public function actives($id) {
+
+        $sql = "SELECT r.id_reservation, r.code_retrait,
+                   c.nom_commerce, c.adresse,
+                   COALESCE(l.nom_produit, o.nom_produit) AS produit,
+                   COALESCE(l.quantite, r.quantite) AS quantite,
+                   COALESCE(l.prix_centimes / 100.0,
+                            r.prix_unitaire) AS prix,
+                   o.heure_debut_retrait,
+                   o.heure_limite_retrait
+
+            FROM reservation r
+
+            LEFT JOIN ligne_achat l
+                ON l.reference = r.reference_achat
+                AND l.id_commercant = r.id_commercant
+                AND l.id_habitant = r.id_habitant
+
+            LEFT JOIN offre o
+                ON o.id_offre = COALESCE(l.id_offre, r.id_offre)
+
+            LEFT JOIN commercant c
+                ON c.id_commercant =
+                   COALESCE(r.id_commercant, o.id_commercant)
+
+            WHERE r.id_habitant = ?
+            AND r.statut = 'en_cours'
+
+            ORDER BY r.id_reservation DESC, l.id_offre";
+
+        $requete = self::$bdd->prepare($sql);
+        $requete->execute([$id]);
+
+        $reservations = [];
+
+        foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+
+            $numero = $ligne['id_reservation'];
+
+            $reservations[$numero][] = $ligne;
+        }
+
+        return $reservations;
     }
 }
 ?>

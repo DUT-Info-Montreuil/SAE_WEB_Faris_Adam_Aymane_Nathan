@@ -12,6 +12,10 @@ class Mod_reservation {
     public function exec() {
         $action = isset($_GET['action']) ? $_GET['action'] : 'confirmation';
         switch ($action) {
+            case 'liste':
+                $this->controleur->liste();
+                break;
+
             case 'achat':
                 $this->controleur->achat();
                 break;
