@@ -8,7 +8,8 @@ class Modele_offre extends connexion {
     SELECT o.id_offre, o.nom_produit, o.description, o.prix,
            o.categorie, o.quantite_disponible,
            o.heure_debut_retrait, o.heure_limite_retrait,
-           o.id_commercant, c.nom_commerce, c.adresse
+           o.id_commercant, c.nom_commerce, c.adresse,
+           c.latitude, c.longitude
     FROM offre o
     JOIN commercant c ON c.id_commercant = o.id_commercant";
 
