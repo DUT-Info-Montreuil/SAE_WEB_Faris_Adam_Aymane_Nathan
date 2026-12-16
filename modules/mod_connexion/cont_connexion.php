@@ -43,18 +43,20 @@ class Cont_connexion
         $_SESSION['nom'] = $u['nom'];
         $_SESSION['role'] = $u['role'];
 
-        header('Location: index.php?module=offre&action=liste');
+        if ($u['role'] === 'admin') {
+            header('Location: index.php?module=admin&action=commerces');
+        } else {
+            header('Location: index.php?module=offre&action=liste');
+        }
         exit;
     }
 
     private function determinerProfilConnexion(): string
     {
-        if (isset($_POST['profil']) && $_POST['profil'] === 'commercant') {
-            return 'commercant';
-        }
+        $profil = (string) ($_POST['profil'] ?? $_GET['profil'] ?? '');
 
-        if (isset($_GET['profil']) && $_GET['profil'] === 'commercant') {
-            return 'commercant';
+        if ($profil === 'commercant' || $profil === 'admin') {
+            return $profil;
         }
 
         return 'habitant';
@@ -103,7 +105,8 @@ class Cont_connexion
                 $role_trouve = (string) ($res['role'] ?? '');
 
                 if ($role_trouve !== 'admin' && $role_trouve !== $profil_attendu) {
-                    $libelle_profil = ($profil_attendu === 'commercant') ? 'commerçant' : 'habitant';
+                    $libelles = ['commercant' => 'commerçant', 'habitant' => 'habitant', 'admin' => 'administrateur'];
+                    $libelle_profil = $libelles[$profil_attendu] ?? 'habitant';
                     $this->vue->message("Aucun compte " . $libelle_profil . " n'est associé à cet email.");
                     $this->vue->form_connexion($email);
                     return;
