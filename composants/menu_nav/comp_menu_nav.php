@@ -26,6 +26,11 @@ class Comp_menu_nav
                 ['href' => 'index.php?module=reservation&action=historique',      'label' => 'Ventes',   'icon' => 'graphique',  'active' => ($module === 'reservation' && $action === 'historique')],
                 ['href' => 'index.php?module=profil&action=voir',                 'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],
             ];
+        } elseif ($role === 'admin') {
+            $items = [
+                ['href' => 'index.php?module=offre&action=liste',        'label' => 'Accueil',  'icon' => 'accueil',  'active' => ($module === 'offre')],
+                ['href' => 'index.php?module=admin&action=commerces',    'label' => 'Commerces', 'icon' => 'commerce', 'active' => ($module === 'admin')],
+            ];
         } else {
             $items = [
                 ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action === 'liste')],
@@ -73,6 +78,9 @@ class Comp_menu_nav
 
             case 'coeur':
                 return '<svg ' . $attrs . '><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+
+            case 'commerce':
+                return '<svg ' . $attrs . '><path d="M3 9l1-5h16l1 5"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-6h6v6"></path></svg>';
 
             case 'utilisateur':
                 return '<svg ' . $attrs . '><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';

@@ -64,6 +64,13 @@ switch ($module) {
         $template_content = $mod->print_content();
         break;
 
+    case 'admin':
+        require_once __DIR__ . '/modules/mod_admin/mod_admin.php';
+        $mod = new Mod_admin();
+        $mod->exec();
+        $template_content = $mod->print_content();
+        break;
+
     case 'profil':
         require_once __DIR__ . '/modules/mod_profil/mod_profil.php';
         $module_courant = new Mod_profil();
