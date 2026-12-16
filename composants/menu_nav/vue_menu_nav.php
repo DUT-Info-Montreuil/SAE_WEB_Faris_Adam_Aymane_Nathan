@@ -90,7 +90,7 @@ class Vue_menu_nav
                 ' . $icone_paniers . '
                 <span>Paniers</span>
             </a>
-            <a href="index.php?module=reservation&action=confirmation"
+            <a href="index.php?module=reservation&action=liste"
                style="' . $style_base . ' color: ' . $couleur_reserv . ' font-weight: ' . $poids_reserv . '">
                 ' . $icone_reserv . '
                 <span>Réserv.</span>

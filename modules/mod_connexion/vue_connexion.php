@@ -23,15 +23,17 @@ class Vue_connexion extends Vue_Generique
     private function ouvrir_cadre_mobile(): string
     {
         return '
-        <div class="w-100 p-3 d-flex justify-content-center align-items-center min-vh-100" style="background-color: #e6e7e6;">
-            <div class="w-100 p-4 d-flex flex-column overflow-hidden shadow-sm" style="max-width: 390px; height: 84dvh; max-height: 844px; border-radius: 22px; background-color: #eef3ec;">';
+    <div class="page-mobile">
+        <div class="cadre-mobile">
+            <div class="contenu-mobile p-4">';
     }
 
     private function fermer_cadre_mobile(): string
     {
         return '
             </div>
-        </div>';
+        </div>
+    </div>';
     }
 
     private function en_tete_ecran(string $titre): string

@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS ligne_achat;
 DROP TABLE IF EXISTS signalement;
 DROP TABLE IF EXISTS annoncer;
 DROP TABLE IF EXISTS notification;
@@ -43,6 +44,7 @@ CREATE TABLE commercant (
 CREATE TABLE offre (
     id_offre             INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_produit          TEXT NOT NULL,
+    categorie            TEXT,
     description          TEXT,
     prix                 REAL NOT NULL CHECK (prix >= 0),
     prix_initial         REAL CHECK (prix_initial IS NULL OR prix_initial >= prix),
@@ -53,13 +55,35 @@ CREATE TABLE offre (
 );
 
 CREATE TABLE reservation (
-    id_reservation   INTEGER PRIMARY KEY AUTOINCREMENT,
-    date_reservation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    quantite         INTEGER NOT NULL DEFAULT 1 CHECK (quantite > 0),
-    code_retrait     TEXT UNIQUE,
-    statut           TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'recuperee', 'annulee')),
-    id_habitant      INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
-    id_offre         INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE
+                             id_reservation INTEGER PRIMARY KEY AUTOINCREMENT,
+                             date_reservation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                             quantite INTEGER NOT NULL DEFAULT 1 CHECK (quantite > 0),
+                             code_retrait TEXT UNIQUE,
+                             prix_unitaire REAL NOT NULL DEFAULT 0 CHECK (prix_unitaire >= 0),
+
+                             statut TEXT NOT NULL DEFAULT 'en_cours'
+                                 CHECK (statut IN ('en_cours', 'recuperee', 'annulee')),
+
+                             id_habitant INTEGER NOT NULL
+                                 REFERENCES habitant(id_habitant) ON DELETE CASCADE,
+
+                             id_offre INTEGER
+                                 REFERENCES offre(id_offre) ON DELETE CASCADE,
+
+                             reference_achat TEXT,
+
+                             id_commercant INTEGER
+                                 REFERENCES commercant(id_commercant),
+
+                             UNIQUE (reference_achat, id_commercant),
+
+                             CHECK (
+                                 id_offre IS NOT NULL
+                                     OR (
+                                     reference_achat IS NOT NULL
+                                         AND id_commercant IS NOT NULL
+                                     )
+                                 )
 );
 
 CREATE TABLE avis (
@@ -98,4 +122,15 @@ CREATE TABLE signalement (
     id_habitant      INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
     id_offre         INTEGER NOT NULL REFERENCES offre(id_offre) ON DELETE CASCADE,
     id_admin         INTEGER REFERENCES administrateur(id_admin) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS ligne_achat (
+    reference TEXT NOT NULL,
+    id_habitant INTEGER NOT NULL REFERENCES habitant(id_habitant),
+    id_offre INTEGER NOT NULL,
+    id_commercant INTEGER NOT NULL,
+    nom_produit TEXT NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_centimes INTEGER NOT NULL CHECK (prix_centimes >= 0),
+    date_achat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (reference, id_offre)
 );

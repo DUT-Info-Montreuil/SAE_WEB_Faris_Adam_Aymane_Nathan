@@ -50,6 +50,13 @@ switch ($module) {
         $template_content = $mod->print_content();
         break;
 
+    case 'panier':
+        require_once __DIR__ . '/modules/mod_panier/mod_panier.php';
+        $mod = new Mod_panier();
+        $mod->exec();
+        $template_content = $mod->print_content();
+        break;
+
     case 'reservation':
         require_once __DIR__ . '/modules/mod_reservation/mod_reservation.php';
         $mod = new Mod_reservation();
