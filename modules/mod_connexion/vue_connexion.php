@@ -200,20 +200,23 @@ class Vue_connexion extends Vue_Generique
     public function form_connexion(string $email = ''): void
     {
         $profil_actif = 'habitant';
-        if (isset($_GET['profil']) && $_GET['profil'] === 'commercant') {
-            $profil_actif = 'commercant';
+        if (isset($_GET['profil']) && in_array($_GET['profil'], ['commercant', 'admin'], true)) {
+            $profil_actif = (string) $_GET['profil'];
         }
+        $est_admin = ($profil_actif === 'admin');
 
         echo $this->ouvrir_cadre_mobile();
 
         echo '<div class="d-flex flex-column flex-grow-1 min-h-0">';
-        echo $this->en_tete_ecran('Connexion');
+        echo $this->en_tete_ecran($est_admin ? 'Connexion administrateur' : 'Connexion');
         echo $this->logo_0gachi(260);
-        echo $this->selecteur_profil(
-            $profil_actif,
-            'index.php?module=connexion&action=connexion&profil=habitant',
-            'index.php?module=connexion&action=connexion&profil=commercant'
-        );
+        if (!$est_admin) {
+            echo $this->selecteur_profil(
+                $profil_actif,
+                'index.php?module=connexion&action=connexion&profil=habitant',
+                'index.php?module=connexion&action=connexion&profil=commercant'
+            );
+        }
 
         echo '<form method="post" action="index.php?module=connexion&action=connexion&profil=' . e($profil_actif) . '" class="d-flex flex-column flex-grow-1 min-h-0">';
         echo $this->jeton();
@@ -221,13 +224,25 @@ class Vue_connexion extends Vue_Generique
         echo '<div class="flex-grow-1 overflow-auto">';
         echo $this->champ_maquette('Adresse e-mail *', 'email', 'email', $email, true);
         echo $this->champ_maquette('Mot de passe *', 'mdp', 'password', '', true);
+        if (!$est_admin) {
+            echo '<p class="text-center small mb-0"><a href="index.php?module=connexion&action=connexion&profil=admin" class="text-gachi">Espace administrateur</a></p>';
+        }
         echo '</div>';
-        echo $this->boutons_bas(
-            'Se connecter',
-            'submit',
-            'Créer un compte',
-            'index.php?module=connexion&action=inscription&type=' . $profil_actif
-        );
+        if ($est_admin) {
+            echo $this->boutons_bas(
+                'Se connecter',
+                'submit',
+                'Retour',
+                'index.php?module=connexion&action=connexion'
+            );
+        } else {
+            echo $this->boutons_bas(
+                'Se connecter',
+                'submit',
+                'Créer un compte',
+                'index.php?module=connexion&action=inscription&type=' . $profil_actif
+            );
+        }
         echo '</form>';
         echo '</div>';
 
