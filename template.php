@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>0gaspi</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <link rel="stylesheet" href="template.css">
 </head>
 
@@ -17,7 +18,9 @@
 <main style="flex-grow: 1; display: flex; flex-direction: column; width: 100%;">
     <?php echo $template_content; ?>
 </main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="js/jquery-4.0.0.min.js"></script>
+<script src="js/carte-offres.js"></script>
 <script src="js/recherche-offres.js"></script>
 </body>
 </html>

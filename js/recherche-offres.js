@@ -76,6 +76,11 @@ $(function () {
 
         resultats.empty();
 
+        // Mettre à jour la carte avec les mêmes offres
+        if (window.majCarteOffres) {
+            window.majCarteOffres(offres);
+        }
+
         if (offres.length === 0) {
             resultats.text(
                 'Aucune offre disponible pour cette recherche.'

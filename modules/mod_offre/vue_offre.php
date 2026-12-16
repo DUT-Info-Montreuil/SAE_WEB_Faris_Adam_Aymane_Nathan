@@ -79,6 +79,8 @@ class Vue_offre extends Vue_generique
 
         echo '<p id="etat-recherche-offres" class="text-muted" role="status"></p>';
 
+        echo '<div id="carte-offres" role="region" aria-label="Carte des commerces"></div>';
+
         $donnees = json_encode($offres, JSON_INVALID_UTF8_SUBSTITUTE);
 
         echo '<div id="resultats-offres"

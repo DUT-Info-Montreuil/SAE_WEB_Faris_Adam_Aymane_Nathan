@@ -33,6 +33,8 @@ CREATE TABLE commercant (
     description        TEXT,
     adresse            TEXT NOT NULL,
     horaires_habituels TEXT,
+    latitude           REAL CHECK (latitude  BETWEEN -90  AND 90),
+    longitude          REAL CHECK (longitude BETWEEN -180 AND 180),
     email              TEXT NOT NULL UNIQUE,
     mot_de_passe_hash  TEXT NOT NULL,
     statut_validation  TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut_validation IN ('en_attente', 'valide', 'refuse')),

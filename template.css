@@ -272,3 +272,25 @@ nav a:hover { text-decoration: underline; }
     }
 }
 
+/* Carte OpenStreetMap des offres */
+#carte-offres {
+    height: 220px;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #dfe7dc;
+    z-index: 0;
+    font-size: 0.9rem;
+    color: #53665b;
+    padding: 0;
+}
+
+#carte-offres:not(.leaflet-container) {
+    padding: 16px;
+}
+
+.popup-carte a {
+    display: block;
+    margin-top: 4px;
+}
