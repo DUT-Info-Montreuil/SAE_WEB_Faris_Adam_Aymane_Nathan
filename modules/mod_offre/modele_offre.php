@@ -8,16 +8,14 @@ class Modele_offre extends connexion {
     SELECT o.id_offre, o.nom_produit, o.description, o.prix,
            o.categorie, o.quantite_disponible,
            o.heure_debut_retrait, o.heure_limite_retrait,
-           o.id_commercant, c.nom_commerce, c.adresse,
-           c.latitude, c.longitude
+           o.id_commercant, c.nom_commerce, c.adresse
     FROM offre o
     JOIN commercant c ON c.id_commercant = o.id_commercant";
 
-    // Offres encore disponibles, de commerçants validés
+    // Offres de commerçants validés (y compris épuisées, affichées avec mention « Épuisé »)
     public function getOffresDisponibles($motCle = '', $categorie = '') {
         $sql = $this->select . "
-        WHERE o.quantite_disponible > 0
-          AND c.statut_validation = 'valide'";
+        WHERE c.statut_validation = 'valide'";
 
         $parametres = [];
 
@@ -37,7 +35,7 @@ class Modele_offre extends connexion {
             $parametres['categorie'] = $categorie;
         }
 
-        $sql .= " ORDER BY o.heure_debut_retrait";
+        $sql .= " ORDER BY (o.quantite_disponible <= 0) ASC, o.heure_debut_retrait";
 
         $req = self::$bdd->prepare($sql);
         $req->execute($parametres);
@@ -50,8 +48,7 @@ class Modele_offre extends connexion {
         SELECT DISTINCT o.categorie
         FROM offre o
         JOIN commercant c ON c.id_commercant = o.id_commercant
-        WHERE o.quantite_disponible > 0
-          AND c.statut_validation = 'valide'
+        WHERE c.statut_validation = 'valide'
           AND o.categorie IS NOT NULL
           AND o.categorie <> ''
         ORDER BY o.categorie
@@ -136,5 +133,3 @@ class Modele_offre extends connexion {
         return $req->rowCount() > 0;
     }
 }
-
-?>
