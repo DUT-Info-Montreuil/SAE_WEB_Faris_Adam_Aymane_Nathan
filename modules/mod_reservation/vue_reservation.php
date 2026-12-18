@@ -47,9 +47,9 @@ class Vue_reservation extends Vue_Generique
         <div class="alert alert-success">Votre panier est réservé !</div>
         <p>' . e((string) ($r['nom_produit'] ?? '')) . ' – ' . e((string) ($r['nom_commerce'] ?? '')) . ', ' . e((string) ($r['adresse'] ?? '')) . '<br>
            Pensez à passer le récupérer entre ' . e((string) ($r['heure_debut_retrait'] ?? '')) . ' et ' . e((string) ($r['heure_limite_retrait'] ?? '')) . '.</p>
-        <div style="background:#fff; border-radius:14px; padding:14px; text-align:center; margin-bottom:12px;">
+        <div style="background:var(--c-surface); border-radius:14px; padding:14px; text-align:center; margin-bottom:12px;">
             <small>Votre code de retrait</small><br>
-            <strong style="font-size:1.6rem; letter-spacing:2px; color:#2e7d4f;">' . e((string) ($r['code_retrait'] ?? '')) . '</strong>
+            <strong class="text-gachi" style="font-size:1.6rem; letter-spacing:2px;">' . e((string) ($r['code_retrait'] ?? '')) . '</strong>
         </div>
         <a href="index.php?module=offre&action=liste">Retour aux offres</a>';
 
@@ -64,11 +64,11 @@ class Vue_reservation extends Vue_Generique
             <h2 class="fw-bold mb-4">
                 Achat confirmé
             </h2>
-    
+
             <div class="alert alert-success rounded-4">
                 Votre paiement a été validé.
             </div>
-    
+
             <p class="text-muted">
                 Présentez votre code de retrait
                 au commerçant correspondant.
@@ -79,23 +79,23 @@ class Vue_reservation extends Vue_Generique
 
             echo '
                 <article class="bg-white rounded-4 shadow-sm p-3 mb-3">
-        
+
                     <h3 class="h5 fw-bold">
                         ' . e($c['nom_commerce']) . '
                     </h3>
-        
+
                     <div class="text-center mt-3">
-        
+
                         <p class="text-muted mb-1">
                             Code de retrait
                         </p>
-        
+
                         <strong class="fs-2 text-gachi">
                             ' . e($c['code_retrait']) . '
                         </strong>
-        
+
                     </div>
-        
+
                 </article>';
         }
 
@@ -123,7 +123,7 @@ class Vue_reservation extends Vue_Generique
     {
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<h1 style="color:#14301f;">Valider un retrait</h1>';
+        echo '<h1 style="color:var(--c-brand-dark);">Valider un retrait</h1>';
         if ($erreur !== '') {
             echo '<div class="alert alert-danger">' . e($erreur) . '</div>';
         }
@@ -131,9 +131,10 @@ class Vue_reservation extends Vue_Generique
         <form method="post" action="index.php?module=reservation&action=valider_retrait">
             <input type="text" name="code" placeholder="Code du client (ex. A7K-29)"
                    required maxlength="10" autocomplete="off"
-                   style="width:100%; padding:14px; border-radius:10px; border:1px solid #cfd8cf;">
+                   style="width:100%; padding:14px; border-radius:10px; border:1px solid var(--c-border);">
             <button type="submit"
-                    style="width:100%; margin-top:12px; padding:14px; border:0; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600;">
+                    class="btn btn-gachi"
+                    style="width:100%; margin-top:12px; padding:14px; border:0; border-radius:12px; font-weight:600;">
                 Rechercher
             </button>
         </form>';
@@ -151,31 +152,33 @@ class Vue_reservation extends Vue_Generique
 
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<h1 style="color:#14301f;">Valider un retrait</h1>
+        echo '<h1 style="color:var(--c-brand-dark);">Valider un retrait</h1>
 
-        <div style="display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; padding:14px; margin-bottom:12px;">
-            <div style="width:44px; height:44px; border-radius:50%; background:#dcebdf; color:#2e7d4f; display:flex; align-items:center; justify-content:center; font-weight:700;">'
-                . e(mb_strtoupper(mb_substr($prenom, 0, 1))) . '</div>
+        <div style="display:flex; align-items:center; gap:12px; background:var(--c-surface); border-radius:14px; padding:14px; margin-bottom:12px;">
+            <div class="text-gachi" style="width:44px; height:44px; border-radius:50%; background:var(--c-brand-soft); display:flex; align-items:center; justify-content:center; font-weight:700;">'
+            . e(mb_strtoupper(mb_substr($prenom, 0, 1))) . '</div>
             <div style="flex-grow:1;">
                 <strong>Client : ' . e($prenom) . '</strong><br>
                 <small>' . e((string) ($r['nom_produit'] ?? 'Panier')) . ' · quantité ' . (int) $r['quantite'] . '</small>
             </div>
-            <span style="background:#fde5cc; color:#8a4b0f; padding:6px 12px; border-radius:20px; font-weight:600;">' . e($heure) . '</span>
+            <span class="stock-offre" style="padding:6px 12px; border-radius:20px; font-weight:600;">' . e($heure) . '</span>
         </div>
 
-        <div style="background:#fde5cc; color:#8a4b0f; padding:12px; border-radius:10px;">
+        <div class="stock-offre" style="padding:12px; border-radius:10px;">
             ● Vérifiez le code avant de remettre le panier
         </div>
 
         <div style="margin-top:auto; display:flex; flex-direction:column; gap:12px;">
             <a href="index.php?module=reservation&action=valider_retrait"
-               style="text-align:center; padding:14px; border:2px solid #2e7d4f; border-radius:12px; background:#fff; color:#2e7d4f; font-weight:600; text-decoration:none;">
+               class="btn btn-outline-gachi"
+               style="text-align:center; padding:14px; border:2px solid var(--c-brand); border-radius:12px; font-weight:600; text-decoration:none;">
                 Saisir un autre code
             </a>
             <form method="post" action="index.php?module=reservation&action=confirmer_retrait">
                 <input type="hidden" name="id_reservation" value="' . (int) $r['id_reservation'] . '">
                 <button type="submit"
-                        style="width:100%; padding:14px; border:0; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600;">
+                        class="btn btn-gachi"
+                        style="width:100%; padding:14px; border:0; border-radius:12px; font-weight:600;">
                     Valider le retrait
                 </button>
             </form>
@@ -191,13 +194,14 @@ class Vue_reservation extends Vue_Generique
 
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<h1 style="color:#14301f;">Valider un retrait</h1>';
+        echo '<h1 style="color:var(--c-brand-dark);">Valider un retrait</h1>';
         echo '<div class="alert alert-success">Retrait validé !'
             . ($prenom !== '' ? ' ' . e($produit) . ' remis à ' . e($prenom) . '.' : '')
             . '</div>';
         echo '
     <a href="index.php?module=reservation&action=valider_retrait"
-       style="text-align:center; padding:14px; border-radius:12px; background:#2e7d4f; color:#fff; font-weight:600; text-decoration:none;">
+       class="btn btn-gachi"
+       style="text-align:center; padding:14px; border-radius:12px; font-weight:600; text-decoration:none;">
         Valider un autre retrait
     </a>';
 
@@ -207,21 +211,21 @@ class Vue_reservation extends Vue_Generique
     {
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<h1 style="color:#14301f; font-size:1.7rem; margin-bottom:16px;">Historique ventes</h1>';
+        echo '<h1 style="color:var(--c-brand-dark); font-size:1.7rem; margin-bottom:16px;">Historique ventes</h1>';
 
-        echo '<div style="background:#fff; border-radius:16px; padding:18px; margin-bottom:14px;">
-        <div style="color:#5f6b63; margin-bottom:12px;">Commandes terminées</div>';
+        echo '<div style="background:var(--c-surface); border-radius:16px; padding:18px; margin-bottom:14px;">
+        <div class="text-muted" style="margin-bottom:12px;">Commandes terminées</div>';
 
         if (empty($ventes)) {
-            echo '<p style="color:#5f6b63; margin:0;">Aucune vente pour le moment.</p>';
+            echo '<p class="text-muted" style="margin:0;">Aucune vente pour le moment.</p>';
         }
 
         foreach ($ventes as $v) {
             echo '
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0;">
-            <strong style="color:#14301f;">' . e((string) $v['nom_produit']) . ' '
+            <strong style="color:var(--c-brand-dark);">' . e((string) $v['nom_produit']) . ' '
                 . number_format((float) $v['prix'], 2, ',', ' ') . '€</strong>
-            <span style="white-space:nowrap; background:#dcebdf; color:#2e7d4f; padding:6px 14px; border-radius:20px; font-weight:600; font-size:0.85rem;">
+            <span class="text-gachi" style="white-space:nowrap; background:var(--c-brand-soft); padding:6px 14px; border-radius:20px; font-weight:600; font-size:0.85rem;">
                 Récupéré x' . (int) $v['quantite_vendue'] . '
             </span>
         </div>';
@@ -231,13 +235,13 @@ class Vue_reservation extends Vue_Generique
 
         echo '
     <div style="display:flex; gap:12px;">
-        <div style="flex:1; background:#fff; border-radius:16px; padding:16px;">
-            <div style="color:#8a948d; font-size:0.9rem;">Quantités vendues</div>
-            <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . $totalQuantite . '</div>
+        <div style="flex:1; background:var(--c-surface); border-radius:16px; padding:16px;">
+            <div class="text-muted" style="font-size:0.9rem;">Quantités vendues</div>
+            <div class="text-gachi" style="font-size:2rem; font-weight:700;">' . $totalQuantite . '</div>
         </div>
-        <div style="flex:1; background:#fff; border-radius:16px; padding:16px;">
-            <div style="color:#8a948d; font-size:0.9rem;">Total des ventes</div>
-            <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . number_format($totalMontant, 2, ',', ' ') . ' €</div>
+        <div style="flex:1; background:var(--c-surface); border-radius:16px; padding:16px;">
+            <div class="text-muted" style="font-size:0.9rem;">Total des ventes</div>
+            <div class="text-gachi" style="font-size:2rem; font-weight:700;">' . number_format($totalMontant, 2, ',', ' ') . ' €</div>
         </div>
     </div>';
 
@@ -275,7 +279,7 @@ class Vue_reservation extends Vue_Generique
                     ' . e($r['nom_commerce']) . '
                 </h3>
 
-                <span class="badge rounded-pill bg-success">
+                <span class="badge rounded-pill bg-gachi">
                     À récupérer
                 </span>
 
@@ -303,7 +307,7 @@ class Vue_reservation extends Vue_Generique
                         ' . e($p['produit']) . '
                     </strong>
 
-                    <strong class="text-success">
+                    <strong class="text-gachi">
                         ' . number_format($montant, 2, ',', ' ') . ' €
                     </strong>
 
@@ -339,21 +343,21 @@ class Vue_reservation extends Vue_Generique
 
                 <strong>Total payé</strong>
 
-                <strong class="text-success fs-5">
+                <strong class="text-gachi fs-5">
                     ' . number_format($total, 2, ',', ' ') . ' €
                 </strong>
 
             </div>
 
-            <div class="bg-success-subtle text-center rounded-4 p-3">
+            <div class="text-center rounded-4 p-3" style="background:var(--c-brand-soft);">
 
-                <small class="text-success">
+                <small class="text-gachi">
                     Code de retrait
                 </small>
 
                 <br>
 
-                <strong class="fs-3 text-success">
+                <strong class="fs-3 text-gachi">
                     ' . e($r['code_retrait']) . '
                 </strong>
 
