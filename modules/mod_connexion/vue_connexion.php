@@ -103,7 +103,7 @@ class Vue_connexion extends Vue_Generique
             return e($texte_libelle);
         }
 
-        $etoile_rouge = '<span style="color: #dc3545; font-weight: 600;">*</span>';
+        $etoile_rouge = '<span style="color: var(--c-accent); font-weight: 600;">*</span>';
 
         if (substr($texte_libelle, -2) === ' *') {
             $base = substr($texte_libelle, 0, -2);
