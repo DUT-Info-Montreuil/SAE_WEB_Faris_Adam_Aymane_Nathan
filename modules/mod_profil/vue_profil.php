@@ -222,8 +222,8 @@ class Vue_profil extends Vue_Generique
             $est_coche = in_array($cle_jour, $jours_actifs, true);
             $attribut_coche = $est_coche ? ' checked' : '';
             echo '
-                <label class="btn btn-sm ' . ($est_coche ? 'btn-gachi' : 'btn-outline-gachi') . ' rounded-3 px-2 py-1 small fw-semibold"
-                       onclick="var input = this.querySelector(\'input\'); if (input) { var prochain = !input.checked; input.checked = prochain; this.className = \'btn btn-sm rounded-3 px-2 py-1 small fw-semibold \' + (prochain ? \'btn-gachi\' : \'btn-outline-gachi\'); }"
+                <label class="btn btn-sm ' . ($est_coche ? 'btn-gachi' : 'btn-outline-blanc') . ' rounded-3 px-2 py-1 small fw-semibold"
+                       onclick="var input = this.querySelector(\'input\'); if (input) { var prochain = !input.checked; input.checked = prochain; this.className = \'btn btn-sm rounded-3 px-2 py-1 small fw-semibold \' + (prochain ? \'btn-gachi\' : \'btn-outline-blanc\'); }"
                        style="cursor: pointer;">
                     <input type="checkbox" name="jours_rappel[]" value="' . e($cle_jour) . '"' . $attribut_coche . ' style="display: none;">
                     ' . e($libelle_jour) . '
@@ -544,7 +544,7 @@ class Vue_profil extends Vue_Generique
                         <div class="text-muted small text-truncate">' . e($email) . '</div>
                     </div>
                 </div>
-                <a href="index.php?module=profil&action=editer&champ=commerce" class="btn btn-outline-gachi btn-sm w-100 fw-semibold rounded-3 py-2">
+                <a href="index.php?module=profil&action=editer&champ=commerce" class="btn btn-outline-blanc btn-sm w-100 fw-semibold rounded-3 py-2">
                     Modifier mon commerce
                 </a>
             </div>
@@ -604,7 +604,7 @@ class Vue_profil extends Vue_Generique
                         <div class="text-muted small text-truncate">' . e($email) . '</div>
                     </div>
                 </div>
-                <a href="index.php?module=profil&action=editer" class="btn btn-outline-gachi btn-sm w-100 fw-semibold rounded-3 py-2">
+                <a href="index.php?module=profil&action=editer" class="btn btn-outline-blanc btn-sm w-100 fw-semibold rounded-3 py-2">
                     Modifier mon profil
                 </a>
             </div>
@@ -686,7 +686,7 @@ class Vue_profil extends Vue_Generique
         echo '
         <form method="post" action="index.php?module=connexion&action=deconnexion" class="mt-auto flex-shrink-0">
             <input type="hidden" name="csrf_token" value="' . $jeton_csrf . '">
-            <button type="submit" class="btn btn-outline-danger w-100 fw-semibold rounded-3 py-2">
+            <button type="submit" class="btn btn-outline-gachi w-100 fw-semibold rounded-3 py-2">
                 Se déconnecter
             </button>
         </form>';
