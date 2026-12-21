@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="template.css">
 </head>
 
-<body style="margin-top: 0; margin-bottom: 0; margin-left: 0; margin-right: 0; background-color: #e6e7e6; min-height: 100dvh; display: flex; flex-direction: column;">
+<body style="margin-top: 0; margin-bottom: 0; margin-left: 0; margin-right: 0; background-color: #FFFFFF; min-height: 100dvh; display: flex; flex-direction: column;">
 <main style="flex-grow: 1; display: flex; flex-direction: column; width: 100%;">
     <?php echo $template_content; ?>
 </main>
