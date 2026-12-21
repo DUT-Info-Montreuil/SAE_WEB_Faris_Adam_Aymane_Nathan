@@ -296,29 +296,29 @@ nav a:hover { text-decoration: underline; }
 }
 
 :root {
-    /* Palette principale : vert sauge */
-    --c-brand: #6b8f71;
-    --c-brand-dark: #2f4835;
-    --c-brand-soft: #edf2ed;
+    /* Couleurs principales */
+    --c-brand: #286344;
+    --c-brand-dark: #286344;
+    --c-brand-soft: #EAF4EC;
 
-    /* Accent : ambre (stock / épuisé / alertes) */
-    --c-accent: #914d00;
-    --c-accent-soft: #ffecd2;
+    /* Informations et stock */
+    --c-accent: #286344;
+    --c-accent-soft: #EAF4EC;
 
-    /* Rouge doux : uniquement pour les boutons Supprimer */
-    --c-danger-soft: #b84a4a;
-    --c-danger-soft-dark: #9c3b3b;
-    --c-danger-soft-bg: #f9ecec;
+    /* Boutons de suppression */
+    --c-danger-soft: #286344;
+    --c-danger-soft-dark: #286344;
+    --c-danger-soft-bg: #EAF4EC;
 
-    /* Neutres */
-    --c-ink: #2f4835;
-    --c-muted: #5b6d60;
-    --c-surface: #ffffff;
-    --c-border: #d7e0d8;
+    /* Textes et fonds */
+    --c-ink: #286344;
+    --c-muted: #286344;
+    --c-surface: #FFFFFF;
+    --c-border: #EAF4EC;
 
-    /* Polices et images */
+    /* Tailles */
     --font-min: 14px;
-    --img-max-height: 360px;
+    --img-max-height: 240px;
 }
 
 html {
@@ -498,4 +498,233 @@ nav a:hover { text-decoration: underline; }
     background-color: var(--c-danger-soft-bg);
     border-color: var(--c-danger-soft-dark);
     color: var(--c-danger-soft-dark);
+}
+
+/* Amélioration des boutons */
+
+.btn-gachi,
+.btn-success,
+.btn-outline-gachi,
+.btn-outline-blanc,
+.btn-supprimer {
+    border-radius: 22px !important;
+    padding: 10px 18px;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-gachi,
+.btn-success {
+    background-color: var(--c-brand);
+    border: 1px solid var(--c-brand);
+    color: white;
+}
+
+.btn-gachi:hover,
+.btn-success:hover {
+    background-color: white;
+    color: var(--c-brand);
+    border-color: var(--c-brand);
+}
+
+.btn-outline-gachi,
+.btn-outline-blanc {
+    background-color: white;
+    color: var(--c-brand);
+    border: 1px solid var(--c-brand);
+}
+
+.btn-outline-gachi:hover,
+.btn-outline-blanc:hover {
+    background-color: var(--c-brand);
+    color: white;
+}
+
+/* Cartes des offres */
+
+.offre-accueil,
+.bloc-detail,
+#fiche-offre section {
+    background-color: white;
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: 0 3px 12px rgba(40, 99, 68, 0.08);
+}
+
+/* Champs de saisie */
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--c-brand);
+    box-shadow: 0 0 0 3px rgba(40, 99, 68, 0.12);
+}
+
+/* Taille des textes */
+
+.contenu-mobile {
+    font-size: 16px;
+}
+
+.contenu-mobile small,
+.contenu-mobile .small,
+.contenu-mobile .badge {
+    font-size: 14px;
+}
+
+.contenu-mobile h1 {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.contenu-mobile h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.contenu-mobile h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Taille des photos */
+
+.offre-accueil img,
+#fiche-offre img,
+.bloc-detail img {
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+/* Bouton de déconnexion */
+
+.btn-deconnexion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px auto;
+    padding: 10px 20px;
+    background-color: transparent;
+    border: none;
+    border-radius: 20px;
+    color: var(--c-brand);
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.btn-deconnexion:hover {
+    background-color: white;
+    color: var(--c-brand);
+}
+
+
+/* Barre de recherche */
+
+.barre-recherche {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    border-radius: 30px;
+    padding: 5px;
+    padding-left: 18px;
+    border: 1px solid var(--c-brand);
+}
+
+.barre-recherche input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    font-size: 15px;
+    color: var(--c-brand);
+}
+
+.barre-recherche input::placeholder {
+    color: var(--c-brand);
+}
+
+.barre-recherche:focus-within {
+    box-shadow: 0 0 0 3px rgba(40, 99, 68, 0.15);
+}
+
+/* Bouton loupe */
+
+.bouton-recherche {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--c-brand);
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.bouton-recherche:hover {
+    background-color: var(--c-brand-soft);
+    color: var(--c-brand);
+}
+
+/* Filtre par catégorie */
+
+.filtre-categorie {
+    width: 100%;
+    background-color: white;
+    border: 1px solid var(--c-brand);
+    border-radius: 25px;
+    padding: 12px 40px 12px 18px;
+    font-size: 15px;
+    color: var(--c-brand);
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.filtre-categorie:focus {
+    border-color: var(--c-brand);
+    box-shadow: 0 0 0 3px rgba(40, 99, 68, 0.15);
+}
+
+
+/* Dimensions générales des pages */
+
+.cadre-mobile {
+    width: 100%;
+    max-width: 390px;
+    height: 94dvh;
+    max-height: 932px;
+    border-radius: 26px;
+    background-color: var(--c-brand-soft);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+}
+
+#fiche-offre {
+    max-width: 430px;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Affichage sur téléphone */
+
+@media (max-width: 480px) {
+    .page-mobile {
+        padding: 0;
+    }
+
+    .cadre-mobile {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+    }
 }

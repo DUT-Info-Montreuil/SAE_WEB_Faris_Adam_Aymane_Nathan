@@ -19,9 +19,9 @@ class Vue_profil extends Vue_Generique
     private function ouvrir_cadre_mobile(): string
     {
         return '
-        <div class="w-100 p-3 d-flex justify-content-center align-items-center min-vh-100" style="background-color: #e6e7e6;">
-            <div class="w-100 d-flex flex-column justify-content-between overflow-hidden shadow-sm" style="max-width: 390px; height: 84dvh; max-height: 844px; border-radius: 22px; background-color: #eef3ec;">
-                <div class="pt-3 pb-2 px-3 d-flex flex-column flex-grow-1 overflow-auto">';
+        <div class="page-mobile">
+            <div class="cadre-mobile">
+                <div class="contenu-mobile pt-3 pb-2 px-3">';
     }
 
     private function fermer_cadre_mobile(): string
@@ -72,7 +72,7 @@ class Vue_profil extends Vue_Generique
     private function icone_boutique(): string
     {
         return '
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4d7743" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#4d7743" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 9l1-5h16l1 5"></path>
             <path d="M5 9v11h14V9"></path>
             <path d="M9 20v-6h6v6"></path>
@@ -595,7 +595,9 @@ class Vue_profil extends Vue_Generique
             <div class="card border-0 rounded-4 p-3 mb-3 flex-shrink-0">
                 <div class="d-flex align-items-center gap-3 mb-3">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold text-gachi"
-                         style="width: 54px; height: 54px; background-color: #dce7d8;">
+                         style="width: 72px; height: 72px;
+                                background-color: var(--c-brand-soft);
+                                font-size: 24px;">
                         ' . e($this->initiales($nom)) . '
                     </div>
                     <div class="min-w-0">
@@ -686,8 +688,22 @@ class Vue_profil extends Vue_Generique
         echo '
         <form method="post" action="index.php?module=connexion&action=deconnexion" class="mt-auto flex-shrink-0">
             <input type="hidden" name="csrf_token" value="' . $jeton_csrf . '">
-            <button type="submit" class="btn btn-outline-gachi w-100 fw-semibold rounded-3 py-2">
-                Se déconnecter
+            <button type="submit" class="btn-deconnexion">
+            <svg width="20" height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+        
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <path d="M16 17l5-5-5-5"></path>
+                <path d="M21 12H9"></path>
+        
+            </svg>
+            Se déconnecter
             </button>
         </form>';
 

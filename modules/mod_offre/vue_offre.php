@@ -49,20 +49,44 @@ class Vue_offre extends Vue_generique
                 <input type="hidden" name="module" value="offre">
                 <input type="hidden" name="action" value="liste">
 
-                <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-8">
-                    <label for="recherche" class="form-label">Rechercher une offre</label>
-                    <div class="input-group">
-                       <input type="search" id="recherche" name="recherche"
-                       class="form-control" value="' . e($motCle) . '">
-                       <button type="submit" class="btn btn-gachi">Rechercher</button>
-                    </div>
-                </div>
+                <div class="row g-2">
+    <div class="col-12">
+        <div class="barre-recherche">
 
-        <div class="col-12 col-md-4">
-            <label for="categorie" class="form-label">Catégorie</label>
-            <select id="categorie" name="categorie" class="form-select">
-                <option value="">Toutes les catégories</option>';
+            <input type="search"
+                   id="recherche"
+                   name="recherche"
+                   placeholder="Rechercher une offre..."
+                   aria-label="Rechercher une offre"
+                   value="' . e($motCle) . '">
+
+            <button type="submit"
+                    class="bouton-recherche"
+                    aria-label="Rechercher">
+
+                <svg width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M16 16L21 21"></path>
+
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <select id="categorie"
+                name="categorie"
+                class="form-select filtre-categorie"
+                aria-label="Filtrer par catégorie">
+
+            <option value="">Toutes les catégories</option>';
 
         foreach ($categories as $nomCategorie) {
             $selection = $nomCategorie === $categorie ? ' selected' : '';

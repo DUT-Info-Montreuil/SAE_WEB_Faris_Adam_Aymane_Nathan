@@ -47,11 +47,14 @@ class Vue_connexion extends Vue_Generique
     private function logo_0gachi(int $largeur = 220): string
     {
         return '
-        <div class="text-center my-2 flex-shrink-0">
+        <div class="d-flex justify-content-center my-3 flex-shrink-0">
             <img src="assets/logo-0gachi.png"
                  alt="0Gachi"
-                 class="img-fluid"
-                 style="max-width: ' . $largeur . 'px; mix-blend-mode: multiply;">
+                 class="img-fluid mx-auto"
+                 style="width: 100%;
+                        max-width: ' . $largeur . 'px;
+                        height: auto;
+                        mix-blend-mode: multiply;">
         </div>';
     }
 
@@ -183,7 +186,7 @@ class Vue_connexion extends Vue_Generique
         echo $this->ouvrir_cadre_mobile();
 
         echo '
-        <div class="mt-4 pt-2 text-center">
+        <div class="d-flex flex-grow-1 align-items-center justify-content-center">
             ' . $this->logo_0gachi(320) . '
         </div>';
 
