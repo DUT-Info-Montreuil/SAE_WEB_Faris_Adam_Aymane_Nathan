@@ -478,4 +478,38 @@ class Vue_offre extends Vue_generique
         echo '<div class="alert alert-success">' . e($texte) . '</div>';
         echo $this->fermer_cadre_mobile();
     }
+
+    public function tableau_bord(string $nomCommerce, int $nbOffresActives): void
+    {
+        $lien = static function (string $href, string $libelle): string {
+            return '
+        <a href="' . $href . '"
+           style="display:flex; justify-content:space-between; align-items:center; background:#fff; border-radius:16px; padding:18px 16px; margin-bottom:12px; color:#14301f; font-weight:600; text-decoration:none; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+            <span>' . $libelle . '</span>
+            <span style="color:#6c757d;">&rsaquo;</span>
+        </a>';
+        };
+
+        echo $this->ouvrir_cadre_mobile();
+
+        echo '
+    <h1 style="color:#14301f; font-size:1.7rem; font-weight:700; margin-bottom:16px;">Tableau de bord</h1>
+
+    <div style="display:flex; align-items:center; justify-content:center; height:110px; border-radius:18px; margin-bottom:14px; background:linear-gradient(135deg, #d6e9d8, #fde5cc); color:#14301f; font-weight:500; text-align:center; padding:0 12px;">'
+            . e($nomCommerce) . '</div>
+
+    <div style="background:#fff; border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div style="color:#5f6b63; font-size:0.9rem;">Offres actives</div>
+        <div style="color:#2e7d4f; font-size:2rem; font-weight:700;">' . $nbOffresActives . '</div>
+    </div>
+
+    <a href="index.php?module=offre&action=mes_offres" class="btn btn-gachi w-100 py-3 mb-3">
+        Voir les offres
+    </a>'
+            . $lien('index.php?module=reservation&action=valider_retrait', 'Gérer les réservations')
+            . $lien('index.php?module=reservation&action=historique', 'Historique des ventes')
+            . $lien('index.php?module=profil&action=voir', 'Profil commerce');
+
+        echo $this->fermer_cadre_mobile();
+    }
 }
