@@ -56,6 +56,19 @@ class Cont_offre {
             && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
     }
 
+    public function tableau_bord() {
+        if (!$this->estCommercant()) {
+            http_response_code(403);
+            $this->vue->message("Accès réservé aux commerçants.");
+            return;
+        }
+
+        $nomCommerce = $this->modele->getNomCommerce($_SESSION['id']);
+        $nbOffresActives = $this->modele->compterOffresActives($_SESSION['id']);
+
+        $this->vue->tableau_bord($nomCommerce, $nbOffresActives);
+    }
+
     public function publier() {
         if (!isset($_SESSION['login'])) {
             http_response_code(401);
@@ -111,7 +124,7 @@ class Cont_offre {
         exit;
     }
 
-    // Liste des offres du commerçant connecté
+    // Liste offre du commerçant connecté
     public function mes_offres() {
         if (!$this->estCommercant()) {
             http_response_code(403);
@@ -179,7 +192,7 @@ class Cont_offre {
             return;
         }
 
-        // En modification, une quantité de 0 est autorisée (offre épuisée)
+        // En modification, une quantité de 0 (offre épuisée)
         $erreur = $this->valider($v, 0);
         if ($erreur !== null) {
             http_response_code(422);
@@ -208,7 +221,6 @@ class Cont_offre {
             return;
         }
 
-        // Suppression uniquement en POST, avec jeton CSRF
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: index.php?module=offre&action=mes_offres');
             exit;
