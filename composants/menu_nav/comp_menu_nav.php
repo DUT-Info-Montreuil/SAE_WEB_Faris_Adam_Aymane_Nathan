@@ -20,7 +20,7 @@ class Comp_menu_nav
 
         if ($role === 'commercant') {
             $items = [
-                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && !in_array($action, ['publier', 'mes_offres', 'modifier', 'supprimer'], true))],
+                ['href' => 'index.php?module=offre&action=tableau_bord',          'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && !in_array($action, ['publier', 'mes_offres', 'modifier', 'supprimer'], true))],
                 ['href' => 'index.php?module=offre&action=mes_offres',            'label' => 'Offres',   'icon' => 'sac',        'active' => ($module === 'offre' && in_array($action, ['publier', 'mes_offres', 'modifier', 'supprimer'], true))],
                 ['href' => 'index.php?module=reservation&action=valider_retrait', 'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation' && $action !== 'historique')],
                 ['href' => 'index.php?module=reservation&action=historique',      'label' => 'Ventes',   'icon' => 'graphique',  'active' => ($module === 'reservation' && $action === 'historique')],
