@@ -248,7 +248,7 @@ class Vue_reservation extends Vue_Generique
         echo $this->fermer_cadre_mobile();
     }
 
-    public function liste($reservations) {
+    public function liste($reservations, $historique) {
 
         echo $this->ouvrir_cadre_mobile();
 
@@ -369,6 +369,72 @@ class Vue_reservation extends Vue_Generique
 
         </section>';
         }
+
+        echo '
+<details class="bg-white rounded-4 shadow-sm p-3 mb-3 flex-shrink-0">
+
+    <summary class="fw-semibold text-gachi">
+        Historique des réservations (' . count($historique) . ')
+    </summary>';
+
+        if (empty($historique)) {
+
+            echo '
+    <p class="mt-3 mb-0">
+        Aucune commande récupérée.
+    </p>';
+        }
+
+        foreach ($historique as $produits) {
+
+            $r = $produits[0];
+
+            $date = date('d/m/Y', strtotime($r['date_reservation']));
+
+            $total = 0;
+
+            echo '
+    <section class="border-top mt-3 pt-3">
+
+        <h3 class="h6 fw-bold">
+            ' . e($r['nom_commerce']) . '
+        </h3>
+
+        <p class="small">
+            Réservée le ' . $date . ' · Récupérée
+        </p>';
+
+            foreach ($produits as $p) {
+
+                $montant = $p['quantite'] * $p['prix'];
+
+                $total += $montant;
+
+                echo '
+                <div class="d-flex justify-content-between gap-2 mb-2">
+        
+                    <span>
+                        ' . (int) $p['quantite'] . ' ×
+                        ' . e($p['produit']) . '
+                    </span>
+        
+                    <span class="text-nowrap">
+                        ' . number_format($montant, 2, ',', ' ') . ' €
+                    </span>
+        
+                </div>';
+                    }
+
+                    echo '
+                <strong class="text-gachi">
+                    Total payé
+                    ' . number_format($total, 2, ',', ' ') . ' €
+                </strong>
+        
+            </section>';
+                }
+
+        echo '</details>';
 
         echo $this->fermer_cadre_mobile();
     }

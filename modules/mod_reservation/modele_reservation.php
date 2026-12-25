@@ -195,9 +195,9 @@ class Modele_reservation extends connexion {
     }
 
 
-    public function actives($id) {
+    public function parStatut($id, $statut) {
 
-        $sql = "SELECT r.id_reservation, r.code_retrait,
+        $sql = "SELECT r.id_reservation, r.code_retrait, r.date_reservation,
                    c.nom_commerce, c.adresse,
                    COALESCE(l.nom_produit, o.nom_produit) AS produit,
                    COALESCE(l.quantite, r.quantite) AS quantite,
@@ -221,12 +221,12 @@ class Modele_reservation extends connexion {
                    COALESCE(r.id_commercant, o.id_commercant)
 
             WHERE r.id_habitant = ?
-            AND r.statut = 'en_cours'
+            AND r.statut = ?
 
             ORDER BY r.id_reservation DESC, l.id_offre";
 
         $requete = self::$bdd->prepare($sql);
-        $requete->execute([$id]);
+        $requete->execute([$id, $statut]);
 
         $reservations = [];
 

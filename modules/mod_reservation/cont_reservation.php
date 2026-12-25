@@ -155,11 +155,13 @@ class Cont_reservation {
             return;
         }
 
-        $reservations = $this->modele->actives(
-            $_SESSION['id']
-        );
+        $id = $_SESSION['id'];
 
-        $this->vue->liste($reservations);
+        $reservations = $this->modele->parStatut($id, 'en_cours');
+
+        $historique = $this->modele->parStatut($id, 'recuperee');
+
+        $this->vue->liste($reservations, $historique);
     }
 }
 ?>
