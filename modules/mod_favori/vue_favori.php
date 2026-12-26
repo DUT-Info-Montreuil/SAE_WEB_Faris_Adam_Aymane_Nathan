@@ -70,7 +70,7 @@ class Vue_favori extends Vue_generique
         foreach ($favoris as $f) {
             $id = (int)($f['id_commercant'] ?? 0);
             $nom = (string)($f['nom_commerce'] ?? '');
-            $initiale = mb_strtoupper(mb_substr($nom, 0, 1));
+            $initiale = strtoupper(substr($nom, 0, 1));
 
             echo '
             <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
@@ -106,8 +106,14 @@ class Vue_favori extends Vue_generique
     {
         echo $this->ouvrir_cadre_mobile();
 
-        echo '<a href="index.php?module=favori&action=liste" class="small">← Mes favoris</a>';
-        echo '<h1 style="color:#14301f; font-size:1.5rem; font-weight:700; margin:8px 0 16px;">' . e((string)($commerce['nom_commerce'] ?? '')) . '</h1>';
+        // Bouton de retour aux favoris
+        echo '<a href="index.php?module=favori&action=liste"
+             class="btn btn-outline-gachi btn-sm rounded-4 px-3 mb-3 align-self-start fw-semibold">
+              ← Mes favoris
+          </a>';
+
+        echo '<h1 style="color:#14301f; font-size:1.5rem; font-weight:700; margin-bottom:16px;">'
+            . e((string) ($commerce['nom_commerce'] ?? '')) . '</h1>';
 
         if (empty($offres)) {
             echo '<p style="color:#5f6b63;">Ce commerce n\'a aucune offre pour le moment.</p>';
@@ -117,20 +123,20 @@ class Vue_favori extends Vue_generique
 
         echo '<div style="display:flex; flex-direction:column; gap:14px;">';
         foreach ($offres as $o) {
-            $epuisee = ((int)($o['quantite_disponible'] ?? 0) <= 0);
+            $epuisee = ((int) ($o['quantite_disponible'] ?? 0) <= 0);
 
             echo '
-            <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 6px rgba(0,0,0,0.06);' . ($epuisee ? ' opacity:0.75;' : '') . '">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
-                    <strong style="color:#14301f;">' . e((string)($o['nom_produit'] ?? '')) . '</strong>'
+        <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 6px rgba(0,0,0,0.06);' . ($epuisee ? ' opacity:0.75;' : '') . '">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+                <strong style="color:#14301f;">' . e((string) ($o['nom_produit'] ?? '')) . '</strong>'
                 . ($epuisee ? '<span style="white-space:nowrap; background:#fde5cc; color:#8a4b0f; padding:4px 12px; border-radius:20px; font-weight:600; font-size:0.8rem;">Épuisé</span>' : '') . '
-                </div>
-                <div style="color:#2e7d4f; font-weight:700; margin-bottom:4px;">' . number_format((float)($o['prix'] ?? 0), 2, ',', ' ') . ' €</div>
-                <div style="color:#5f6b63; font-size:0.875rem; margin-bottom:12px;">'
-                . ($epuisee ? 'Plus de stock' : 'Reste : ' . (int)($o['quantite_disponible'] ?? 0)) . '</div>
-                <a href="index.php?module=offre&action=detail&id=' . (int)($o['id_offre'] ?? 0) . '"
-                   class="btn ' . ($epuisee ? 'btn-outline-gachi' : 'btn-gachi') . ' w-100 py-2">Voir</a>
-            </div>';
+            </div>
+            <div style="color:#2e7d4f; font-weight:700; margin-bottom:4px;">' . number_format((float) ($o['prix'] ?? 0), 2, ',', ' ') . ' €</div>
+            <div style="color:#5f6b63; font-size:0.875rem; margin-bottom:12px;">'
+                . ($epuisee ? 'Plus de stock' : 'Reste : ' . (int) ($o['quantite_disponible'] ?? 0)) . '</div>
+            <a href="index.php?module=offre&action=detail&id=' . (int) ($o['id_offre'] ?? 0) . '"
+               class="btn ' . ($epuisee ? 'btn-outline-gachi' : 'btn-gachi') . ' w-100 py-2">Voir</a>
+        </div>';
         }
         echo '</div>';
 
