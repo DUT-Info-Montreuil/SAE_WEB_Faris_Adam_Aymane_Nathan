@@ -142,6 +142,68 @@ class Cont_reservation {
         return $this->vue->close_buffer();
     }
 
+    public function publierAvis() {
+
+        $jeton = $_POST['csrf_token'] ?? '';
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST'
+            || ($_SESSION['role'] ?? '') !== 'habitant'
+            || empty($_SESSION['id'])
+            || empty($_SESSION['csrf_token'])
+            || !is_string($jeton)
+            || !hash_equals($_SESSION['csrf_token'], $jeton)) {
+
+            $this->vue->message(
+                'Accès refusé ou formulaire expiré.'
+            );
+
+            return;
+        }
+
+        $id = filter_input(
+            INPUT_POST,
+            'id_reservation',
+            FILTER_VALIDATE_INT
+        );
+
+        $note = filter_input(
+            INPUT_POST,
+            'note',
+            FILTER_VALIDATE_INT
+        );
+
+        $texte = $_POST['commentaire'] ?? '';
+
+        if (!$id || !$note || $note < 1
+            || $note > 5 || !is_string($texte)) {
+
+            $this->vue->message(
+                'Avis invalide. Choisissez une note de 1 à 5.'
+            );
+
+            return;
+        }
+
+        $resultat = $this->modele->ajouterAvis(
+            $id,
+            $_SESSION['id'],
+            $note,
+            trim($texte)
+        );
+
+        if (!$resultat) {
+
+            $this->vue->message(
+                'Réservation indisponible ou déjà notée.'
+            );
+
+            return;
+        }
+
+        header('Location: index.php?module=reservation&action=liste&avis=1#historique');
+        exit;
+    }
+
 
     public function liste() {
 

@@ -248,6 +248,79 @@ class Vue_reservation extends Vue_Generique
         echo $this->fermer_cadre_mobile();
     }
 
+    private function avis($r) {
+
+        if ($r['note'] !== null) {
+
+            echo '
+        <p class="mt-3 mb-1">
+            Mon avis · ' . (int) $r['note'] . '/5 ★
+        </p>
+
+        <p class="text-break">
+            ' . e($r['commentaire']) . '
+        </p>';
+
+            return;
+        }
+
+        echo '
+        <details class="mt-3">
+    
+            <summary class="text-gachi fw-semibold">
+                Donner mon avis
+            </summary>
+    
+            <form method="post"
+                  action="index.php?module=reservation&amp;action=publier_avis">
+    
+                <input type="hidden"
+                       name="id_reservation"
+                       value="' . (int) $r['id_reservation'] . '">
+    
+                <input type="hidden"
+                       name="csrf_token"
+                       value="' . e($_SESSION['csrf_token']) . '">
+    
+                <label class="d-block mt-2">
+    
+                    Note
+    
+                    <select class="form-select" name="note" required>
+    
+                        <option value="">Choisir une note</option>
+                        <option value="1">★ 1/5</option>
+                        <option value="2">★★ 2/5</option>
+                        <option value="3">★★★ 3/5</option>
+                        <option value="4">★★★★ 4/5</option>
+                        <option value="5">★★★★★ 5/5</option>
+    
+                    </select>
+    
+                </label>
+    
+                <label class="d-block my-2">
+    
+                    Commentaire (facultatif)
+    
+                    <textarea class="form-control"
+                              name="commentaire"
+                              rows="3"></textarea>
+    
+                </label>
+    
+                <button type="submit"
+                        class="btn btn-gachi w-100">
+    
+                    Publier mon avis
+    
+                </button>
+    
+            </form>
+    
+        </details>';
+    }
+
     public function liste($reservations, $historique) {
 
         echo $this->ouvrir_cadre_mobile();
@@ -340,50 +413,54 @@ class Vue_reservation extends Vue_Generique
             echo '
             <div class="d-flex justify-content-between
                         border-top pt-3 mb-3">
-
+        
                 <strong>Total payé</strong>
-
+        
                 <strong class="text-gachi fs-5">
                     ' . number_format($total, 2, ',', ' ') . ' €
                 </strong>
-
+        
             </div>
-
-            <div class="text-center rounded-4 p-3" style="background:var(--c-brand-soft);">
-
+        
+            <div class="text-center rounded-4 p-3"
+                 style="background:var(--c-brand-soft);">
+        
                 <small class="text-gachi">
                     Code de retrait
                 </small>
-
+        
                 <br>
-
+        
                 <strong class="fs-3 text-gachi">
                     ' . e($r['code_retrait']) . '
                 </strong>
-
+        
             </div>
-
+        
             <p class="small text-muted text-center mt-3 mb-0">
                 Présentez ce code au commerçant.
             </p>
-
+        
         </section>';
         }
 
+        $ouvert = isset($_GET['avis']) ? 'open' : '';
+
         echo '
-<details class="bg-white rounded-4 shadow-sm p-3 mb-3 flex-shrink-0">
+        <details id="historique" ' . $ouvert . '
+                 class="bg-white rounded-4 shadow-sm p-3 mb-3 flex-shrink-0">
+        
+            <summary class="fw-semibold text-gachi">
+                Historique des réservations (' . count($historique) . ')
+            </summary>';
 
-    <summary class="fw-semibold text-gachi">
-        Historique des réservations (' . count($historique) . ')
-    </summary>';
+                if (empty($historique)) {
 
-        if (empty($historique)) {
-
-            echo '
-    <p class="mt-3 mb-0">
-        Aucune commande récupérée.
-    </p>';
-        }
+                    echo '
+                    <p class="mt-3 mb-0">
+                        Aucune commande récupérée.
+                    </p>';
+                }
 
         foreach ($historique as $produits) {
 
@@ -425,13 +502,15 @@ class Vue_reservation extends Vue_Generique
                 </div>';
                     }
 
-                    echo '
-                <strong class="text-gachi">
-                    Total payé
-                    ' . number_format($total, 2, ',', ' ') . ' €
-                </strong>
-        
-            </section>';
+            echo '
+            <strong class="text-gachi">
+                Total payé
+                ' . number_format($total, 2, ',', ' ') . ' €
+            </strong>';
+
+            $this->avis($r);
+
+            echo '</section>';
                 }
 
         echo '</details>';

@@ -89,13 +89,22 @@ CREATE TABLE reservation (
 );
 
 CREATE TABLE avis (
-    id_avis       INTEGER PRIMARY KEY AUTOINCREMENT,
-    note          INTEGER NOT NULL CHECK (note BETWEEN 1 AND 5),
-    commentaire   TEXT,
-    date_avis     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_habitant   INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,
-    id_commercant INTEGER NOT NULL REFERENCES commercant(id_commercant) ON DELETE CASCADE
+    id_avis INTEGER PRIMARY KEY AUTOINCREMENT,
+    note INTEGER NOT NULL CHECK (note BETWEEN 1 AND 5),
+    commentaire TEXT,
+    date_avis TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    id_habitant INTEGER NOT NULL
+    REFERENCES habitant(id_habitant) ON DELETE CASCADE,
+
+    id_commercant INTEGER NOT NULL
+    REFERENCES commercant(id_commercant) ON DELETE CASCADE,
+
+    id_reservation INTEGER
+        REFERENCES reservation(id_reservation) ON DELETE SET NULL
 );
+
+CREATE UNIQUE INDEX avis_reservation ON avis(id_reservation);
 
 CREATE TABLE favori (
     id_habitant   INTEGER NOT NULL REFERENCES habitant(id_habitant) ON DELETE CASCADE,

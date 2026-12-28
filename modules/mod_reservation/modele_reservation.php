@@ -194,11 +194,52 @@ class Modele_reservation extends connexion {
         return $req->fetchAll();
     }
 
+    public function ajouterAvis($reservation, $habitant, $note, $commentaire) {
+
+        $req = self::$bdd->prepare("
+        INSERT INTO avis (
+            id_reservation,
+            id_habitant,
+            id_commercant,
+            note,
+            commentaire
+        )
+
+        SELECT r.id_reservation,
+               r.id_habitant,
+               COALESCE(r.id_commercant, o.id_commercant),
+               ?,
+               ?
+
+        FROM reservation r
+
+        LEFT JOIN offre o
+            ON o.id_offre = r.id_offre
+
+        LEFT JOIN avis a
+            ON a.id_reservation = r.id_reservation
+
+        WHERE r.id_reservation = ?
+        AND r.id_habitant = ?
+        AND r.statut = 'recuperee'
+        AND a.id_avis IS NULL
+    ");
+
+        $req->execute([
+            $note,
+            $commentaire,
+            $reservation,
+            $habitant
+        ]);
+
+        return $req->rowCount() === 1;
+    }
+
 
     public function parStatut($id, $statut) {
 
         $sql = "SELECT r.id_reservation, r.code_retrait, r.date_reservation,
-                   c.nom_commerce, c.adresse,
+                   c.nom_commerce, c.adresse, a.note, a.commentaire,
                    COALESCE(l.nom_produit, o.nom_produit) AS produit,
                    COALESCE(l.quantite, r.quantite) AS quantite,
                    COALESCE(l.prix_centimes / 100.0,
@@ -208,6 +249,10 @@ class Modele_reservation extends connexion {
 
             FROM reservation r
 
+            LEFT JOIN avis a
+                ON a.id_reservation = r.id_reservation
+                AND a.id_habitant = r.id_habitant
+            
             LEFT JOIN ligne_achat l
                 ON l.reference = r.reference_achat
                 AND l.id_commercant = r.id_commercant
