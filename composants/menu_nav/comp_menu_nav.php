@@ -36,7 +36,7 @@ class Comp_menu_nav
                 ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Accueil',  'icon' => 'accueil',    'active' => ($module === 'offre' && $action === 'liste')],
                 ['href' => 'index.php?module=panier&action=liste','label' => 'Panier','icon' => 'sac', 'active' => ($module === 'panier')],
                 ['href' => 'index.php?module=reservation&action=liste',    'label' => 'Réserv.',  'icon' => 'calendrier', 'active' => ($module === 'reservation')],
-                ['href' => 'index.php?module=offre&action=liste',                 'label' => 'Favoris',  'icon' => 'coeur',      'active' => false],
+                ['href' => 'index.php?module=favori&action=liste',                'label' => 'Favoris',  'icon' => 'coeur',      'active' => ($module === 'favori')],
                 ['href' => 'index.php?module=profil&action=voir',                 'label' => 'Profil',   'icon' => 'utilisateur','active' => ($module === 'profil')],
             ];
         }
