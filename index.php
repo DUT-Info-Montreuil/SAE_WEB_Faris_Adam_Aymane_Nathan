@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use mod_favori\Mod_favori;
+
 session_start();
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -53,6 +55,13 @@ switch ($module) {
     case 'panier':
         require_once __DIR__ . '/modules/mod_panier/mod_panier.php';
         $mod = new Mod_panier();
+        $mod->exec();
+        $template_content = $mod->print_content();
+        break;
+
+    case 'favori':
+        require_once __DIR__ . '/modules/mod_favori/mod_favori.php';
+        $mod = new Mod_favori();
         $mod->exec();
         $template_content = $mod->print_content();
         break;
