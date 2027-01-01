@@ -1,6 +1,10 @@
 <?php
+
+use mod_favori\Modele_favori;
+
 if (!defined('APP_SECURE')) die('Accès interdit.');
 require_once('vue_offre.php');
+require_once __DIR__ . '/../mod_favori/modele_favori.php';
 require_once('modele_offre.php');
 
 class Cont_offre {
@@ -39,7 +43,14 @@ class Cont_offre {
             $this->vue->message("Offre introuvable.");
             return;
         }
-        $this->vue->detail($offre);
+
+        $estFavori = false;
+        if (isset($_SESSION['role'], $_SESSION['id']) && $_SESSION['role'] === 'habitant') {
+            $modeleFavori = new Modele_favori();
+            $estFavori = $modeleFavori->estFavori((int) $_SESSION['id'], (int) $offre['id_commercant']);
+        }
+
+        $this->vue->detail($offre, $estFavori);
     }
 
     public function print_content() {
