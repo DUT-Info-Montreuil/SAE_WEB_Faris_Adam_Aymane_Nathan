@@ -68,6 +68,8 @@ $(function () {
 
         $('#panier-id-offre').val(offre.id_offre);
 
+        $('#favori-id-commercant').val(offre.id_commercant);
+
         fiche.showModal();
     }
 

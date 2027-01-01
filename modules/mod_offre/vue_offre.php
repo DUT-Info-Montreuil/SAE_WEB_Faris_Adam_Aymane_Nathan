@@ -178,6 +178,25 @@ class Vue_offre extends Vue_generique
                     Ajouter au panier
                 </button>
 
+            </form>
+
+            <form method="post"
+                  action="index.php?module=favori&action=ajouter"
+                  id="form-ajout-favori">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="' . e((string) ($_SESSION['csrf_token'] ?? '')) . '">
+
+                <input type="hidden"
+                       name="id_commercant"
+                       id="favori-id-commercant">
+
+                <button type="submit"
+                        class="btn btn-outline-gachi w-100 py-2 mt-2 rounded-4 fw-semibold">
+                    Ajouter le commerce aux favoris
+                </button>
+
             </form>';
         } elseif (!isset($_SESSION['login'])) {
             echo '
@@ -511,5 +530,25 @@ class Vue_offre extends Vue_generique
             . $lien('index.php?module=profil&action=voir', 'Profil commerce');
 
         echo $this->fermer_cadre_mobile();
+    }
+
+    private function bouton_favori(array $o, bool $estFavori): string
+    {
+        if (($_SESSION['role'] ?? '') !== 'habitant') {
+            return '';
+        }
+
+        $csrf = e((string) ($_SESSION['csrf_token'] ?? ''));
+        $action = $estFavori ? 'retirer' : 'ajouter';
+        $classe = $estFavori ? 'btn-outline-danger-gachi' : 'btn-outline-gachi';
+        $texte = $estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris';
+
+        return '
+    <form method="post" action="index.php?module=favori&action=' . $action . '" class="mt-3">
+        <input type="hidden" name="csrf_token" value="' . $csrf . '">
+        <input type="hidden" name="id_commercant" value="' . (int) ($o['id_commercant'] ?? 0) . '">
+        <input type="hidden" name="id_offre" value="' . (int) ($o['id_offre'] ?? 0) . '">
+        <button type="submit" class="btn ' . $classe . ' w-100 py-2">' . $texte . '</button>
+    </form>';
     }
 }
